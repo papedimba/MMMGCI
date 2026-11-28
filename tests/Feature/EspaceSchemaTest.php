@@ -144,7 +144,7 @@ final class EspaceSchemaTest extends DatabaseTestCase
             $db->query("INSERT INTO files (path, original_name, mime, size, sha256) VALUES ('old/p', 'p.pdf', 'application/pdf', 1, ?)", [hash('sha256', 'old')]);
             $db->query('INSERT INTO social_request_documents (social_request_id, file_id, uploaded_by) VALUES (?, ?, ?)', [$r, (int) $db->pdo()->lastInsertId(), $u]);
 
-            $this->assertSame(['0028_member_accounts.sql', '0029_espace_permissions.sql'], (new Migrator($db, dirname(__DIR__, 2) . '/database/migrations'))->migrate());
+            $this->assertSame(['0028_member_accounts.sql', '0029_espace_permissions.sql', '0030_member_messages_mailed.sql'], (new Migrator($db, dirname(__DIR__, 2) . '/database/migrations'))->migrate());
 
             $row = $db->fetchAll('SELECT created_by, created_by_account_id, channel FROM social_requests WHERE id = ?', [$r])[0];
             $this->assertSame([$u, null, 'courrier'], array_values($row));
