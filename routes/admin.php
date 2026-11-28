@@ -224,6 +224,13 @@ return static function (Router $r, array $deps): void {
     $r->post('/admin/adherents/{id:\d+}/espace/reinitialiser', static fn (Request $q): Response => $espaceAdmin()->reset($q), [$requireAuth, $permission('espace.accounts.reset')]);
     $r->post('/admin/adherents/{id:\d+}/espace/desactiver', static fn (Request $q): Response => $espaceAdmin()->disable($q), $espaceManage);
     $r->post('/admin/adherents/{id:\d+}/espace/reactiver', static fn (Request $q): Response => $espaceAdmin()->enable($q), $espaceManage);
+    $corrAdmin = static fn (): \App\Modules\Espace\CorrectionAdminController => new \App\Modules\Espace\CorrectionAdminController($view, $csrf, $session, $db(),
+        new MemberScope($db(), $gate()), $deps['corrections'](), $gate());
+    $corr = [$requireAuth, $permission('members.update')];
+    $r->get('/admin/espace/corrections', static fn (Request $q): Response => $corrAdmin()->index($q), $corr);
+    $r->get('/admin/espace/corrections/{id:\d+}', static fn (Request $q): Response => $corrAdmin()->show($q), $corr);
+    $r->post('/admin/espace/corrections/{id:\d+}/accepter', static fn (Request $q): Response => $corrAdmin()->accept($q), $corr);
+    $r->post('/admin/espace/corrections/{id:\d+}/refuser', static fn (Request $q): Response => $corrAdmin()->refuse($q), $corr);
     $r->get('/admin/espace/comptes', static fn (Request $q): Response => $espaceAdmin()->index($q), $espaceManage);
     $r->get('/admin/espace/parametres', static fn (Request $q): Response => $espaceAdmin()->settings($q), [$requireAuth, $permission('espace.accounts.manage', 'settings.validate')]);
     $r->post('/admin/espace/parametres/{key:[a-z0-9_]+}', static fn (Request $q): Response => $espaceAdmin()->validateSetting($q), [$requireAuth, $permission('settings.validate')]);

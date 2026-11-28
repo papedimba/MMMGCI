@@ -5,8 +5,12 @@ use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Http\Router;
 use App\Modules\Auth\LoginThrottle;
+use App\Modules\Social\SocialMemberView;
 use App\Modules\Espace\AccountController;
+use App\Modules\Espace\EspaceController;
 use App\Modules\Espace\LoginController;
+use App\Modules\Espace\MemberMessages;
+use App\Modules\Espace\CorrectionService;
 
 /**
  * Espace adhérent : chargé entre routes/admin.php et routes/web.php (avant l'attrape-tout public, qui exclut /espace).
@@ -33,5 +37,13 @@ return static function (Router $r, array $deps): void {
     $r->post('/espace/reinitialiser/{token:[a-f0-9]{64}}', static fn (Request $q): Response => $account()->reset($q));
     $r->get('/espace/compte', static fn (Request $q): Response => $account()->account($q), [$requireMember]);
     $r->post('/espace/compte', static fn (Request $q): Response => $account()->changePassword($q), [$requireMember]);
-    $r->get('/espace', static fn (Request $q): Response => $login()->home($q), [$requireMember]);
+    $write = [$requireMember, $deps['require_member_write']];
+    $esp = static fn (): EspaceController => new EspaceController($view, $csrf, $db(), $deps['arrears'](), new SocialMemberView($db()), $deps['member_messages'](), $deps['corrections'](),
+        $deps['uploads'](), $session);
+    $r->get('/espace', static fn (Request $q): Response => $esp()->home($q), [$requireMember]);
+    $r->get('/espace/fiche', static fn (Request $q): Response => $esp()->profile($q), [$requireMember]);
+    $r->get('/espace/photo', static fn (Request $q): Response => $esp()->photo($q), [$requireMember]);
+    $r->get('/espace/messages', static fn (Request $q): Response => $esp()->messages($q), [$requireMember]);
+    $r->get('/espace/fiche/correction', static fn (Request $q): Response => $esp()->correctionForm($q), $write);
+    $r->post('/espace/fiche/correction', static fn (Request $q): Response => $esp()->correctionSubmit($q), $write);
 };
