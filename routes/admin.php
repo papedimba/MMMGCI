@@ -231,6 +231,15 @@ return static function (Router $r, array $deps): void {
     $r->get('/admin/espace/corrections/{id:\d+}', static fn (Request $q): Response => $corrAdmin()->show($q), $corr);
     $r->post('/admin/espace/corrections/{id:\d+}/accepter', static fn (Request $q): Response => $corrAdmin()->accept($q), $corr);
     $r->post('/admin/espace/corrections/{id:\d+}/refuser', static fn (Request $q): Response => $corrAdmin()->refuse($q), $corr);
+    $sysCtl = static fn (): \App\Modules\System\SystemController => new \App\Modules\System\SystemController($view, $csrf, $session, $db(), $gate(), $audit(),
+        new \App\Modules\System\BackupService($db(), dirname(__DIR__), dirname(__DIR__) . '/storage/backups', (string) $config->get('BACKUP_PASSPHRASE', ''), max(1, (int) $config->get('BACKUP_KEEP', 7))),
+        new \App\Core\Migrator($db(), dirname(__DIR__) . '/database/migrations'), $deps['maintenance_flag'], mb_strlen((string) $config->get('BACKUP_PASSPHRASE', '')) >= 16);
+    $sys = [$requireAuth, $permission('system.manage')];
+    $r->get('/admin/systeme', static fn (Request $q): Response => $sysCtl()->index($q), $sys);
+    $r->post('/admin/systeme/sauvegarde', static fn (Request $q): Response => $sysCtl()->backup($q), $sys);
+    $r->get('/admin/systeme/sauvegardes/{name:[A-Za-z0-9._-]{1,60}}', static fn (Request $q): Response => $sysCtl()->download($q), $sys);
+    $r->post('/admin/systeme/maintenance', static fn (Request $q): Response => $sysCtl()->maintenance($q), $sys);
+    $r->post('/admin/systeme/migrations', static fn (Request $q): Response => $sysCtl()->migrate($q), $sys);
     $r->get('/admin/espace/comptes', static fn (Request $q): Response => $espaceAdmin()->index($q), $espaceManage);
     $r->get('/admin/espace/parametres', static fn (Request $q): Response => $espaceAdmin()->settings($q), [$requireAuth, $permission('espace.accounts.manage', 'settings.validate')]);
     $r->post('/admin/espace/parametres/{key:[a-z0-9_]+}', static fn (Request $q): Response => $espaceAdmin()->validateSetting($q), [$requireAuth, $permission('settings.validate')]);

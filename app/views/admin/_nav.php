@@ -34,4 +34,5 @@ return [
     ['Administration', 'Utilisateurs', '/admin/utilisateurs', 'users.manage', 'users'],
     ['Administration', 'Rôles', '/admin/roles', 'roles.manage', 'shield'],
     ['Administration', "Journal d'audit", '/admin/journal', 'audit.view', 'file'],
+    ['Système', 'Sauvegardes et mise à jour', '/admin/systeme', 'system.manage', 'lock'],
 ];

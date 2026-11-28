@@ -6,6 +6,7 @@ Suivi des lots de la plateforme MMMGCI. Détail de chaque tâche (description, d
 - [ ] **Phase 1 — Validation de la conception** - commanditaire - livrables dans `docs/conception/`
 
 ## Waiting On
+- [ ] **Reste de L13** : essai de l'installateur, de la sauvegarde et de la restauration sur le vrai hébergement Likuid ; **T13.5 conservation et anonymisation** (durées V13 non validées) ; guide utilisateur par rôle et mesures de protection des données ; relecture par un tiers
 - [ ] **Reste de L15** : Taste lint/inspect de l'Espace (le contrôle Playwright 360–1440 est fait), essai réel de l'envoi d'e-mail (cron `espace.mail_messages`), relecture indépendante des tâches 5 à 8 ; **C38 à valider** pour ouvrir le dépôt en ligne
 - [ ] **Paramètres L15 à valider par les instances** : `espace.status_access` (surtout `ancien_marin` et lecture seule des suspendus), durée de validité du code, champs corrigeables, comptes des ayants droit, durée de conservation ; qui peut délivrer les codes (celui qui imprime la lettre détient le code et voit la date de naissance, et peut en garder une copie hors de l'application)
 - [ ] **Question art. 8 pour les instances (L7)** : le libellé du type de demande (« Maladie », « Santé »…) est visible par tout détenteur de `social.view` (liste, onglet de la fiche adhérent) et figure dans l'export ; le rôle `lecture_seule` (`finance.view`, `solidarity.view`, sans `social.view`) voit sur la page d'un décaissement et sur celle du fonds de solidarité la référence « Aide sociale AS-… », le nom du bénéficiaire et le montant. Faut-il restreindre l'un ou l'autre ?
@@ -34,10 +35,10 @@ Suivi des lots de la plateforme MMMGCI. Détail de chaque tâche (description, d
 - [ ] **L10 Gouvernance, délégués** (T10.1–T10.6)
 - [ ] **L11 Rapports et indicateurs** (T11.1–T11.4)
 - [ ] **L12 Discipline** (T12.1–T12.3)
-- [ ] **L13 Installation, exploitation, documentation** (T13.1–T13.6)
 - [ ] **L14 Recette** (T14.1–T14.6) → V1.0
 
 ## Done
+- [x] ~~L13 Installation et exploitation, partie livrée (T13.1 empaquetage `bin/package.php`, T13.2 installateur web `public/install.php`, T13.3 écran Système : migrations en attente et mode maintenance, T13.4 sauvegardes chiffrées planifiées, rotation, téléchargement, `bin/restore.php`)~~ (28/11/2026) — voir README § Installation, sauvegarde et mise à jour ; rien n'a été essayé sur un hébergement réel
 - [x] ~~L15 Espace adhérent, partie livrée (T15.1–T15.10 : dépôt de pièces, dépôt en ligne fermé par défaut, messages et e-mail planifié compris ; T15.11 contrôle Playwright fait, Taste à faire, T15.10 balayage d'accès croisé : comptes séparés, activation, mot de passe oublié, réinitialisation, fiche, corrections, messages, cotisations, reçus, carte, demandes en lecture)~~ (28/11/2026) — voir README § Espace adhérent et docs/superpowers/plans/2026-11-28-l15-decisions-et-reports.md
 - [x] ~~L7 Demandes sociales (T7.1 types de demande et paramètres « non configuré », T7.2 dossier, pièces, notes et données de santé journalisées, T7.3 circuit, avis, décision motivée et immuable, T7.4 lien décision → décaissement au brouillon (circuit L6 inchangé, filet 0027), T7.5 clôture, historique, liste, recherche, export ; documentation)~~ (27/11/2026) — décisions et reports : docs/superpowers/plans/2026-11-22-l7-decisions-et-reports.md
 - [x] ~~L4 Site public et adhésion en ligne (T4.0 direction visuelle « La page est l'objet » et gabarits, T4.1 pages servies depuis le CMS et contenu du cahier semé en brouillon (11 pages ; actualités, évènements, documents et galeries en listes fixes ; 5 rubriques « à fournir »), T4.2 accueil, T4.3 adhésion en ligne en 5 étapes avec pièces sur disque privé, T4.4 contact et partenariat, T4.5 vérification de carte (livrée en L5 ; rayon unifié ici), T4.6 performance mobile ; T3.8 SEO avancé fait ici ; parcours de bout en bout, contrôle qualité, documentation)~~ (22/11/2026) — décisions et reports : docs/superpowers/plans/2026-11-16-l4-decisions-et-reports.md

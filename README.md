@@ -294,6 +294,35 @@ Espace personnel des adhérents sous `/espace` : session, cookie (`mmmgci_esp`, 
 
 **Contrôle visuel fait** (Playwright, 360/390/768/1440, base jetable, 8 pages de l'Espace) : aucun défilement horizontal, un seul `h1` par page, cibles tactiles ≥ 44 px sauf un lien de liste sur pointeur fin (messages). **PAS FAIT** : scripts Taste lint/inspect et `impeccable` sur l'Espace ; relecture indépendante des tâches 5 à 8 ; aucun essai de l'envoi réel d'e-mail (SMTP de l'hébergeur inconnu).
 
+## Installation, sauvegarde et mise à jour (lot L13)
+
+**Hébergeur prévu : Likuid** (à vérifier sur l'offre souscrite avant d'installer : PHP ≥ 8.2, MariaDB ≥ 10.2.7 ou MySQL ≥ 8.0.19, extensions `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `zip` et `gd`, tâches planifiées, e-mail sortant, `upload_max_filesize` ≥ 5M et `post_max_size` ≥ 16M). **Rien de ce lot n'a été essayé sur un vrai hébergement mutualisé** : seulement MariaDB 10.11 et `php -S` en développement.
+
+### 1. Fabriquer l'archive (poste du développeur)
+`php bin/package.php 1.0` → `dist/mmmgci-1.0.zip` (sans `tests/`, `docs/`, `vendor/`, `.git`). La commande affiche un **code d'installation** aléatoire (aussi dans `storage/install.code` de l'archive) : le garder privé.
+
+### 2. Installer sans SSH (cPanel)
+1. Créer dans cPanel une **base vide** et un utilisateur ayant tous les droits sur cette base.
+2. Envoyer l'archive (Gestionnaire de fichiers), l'extraire dans le dossier du site : la racine web (`public_html` ou le domaine) doit pointer sur le dossier **`public/`** (sinon le `.htaccess` à la racine du projet sert de repli).
+3. Ouvrir `https://votre-domaine/install.php`, saisir le code d'installation et les informations de la base. L'installateur vérifie les prérequis, écrit `.env` (clé de l'application, **phrase secrète des sauvegardes** générées), applique les migrations, crée le premier super administrateur et **affiche une seule fois** le mot de passe provisoire et la phrase secrète : les noter hors du serveur. Il refuse si la base n'est pas vide, puis se verrouille (`storage/installed.lock`) et supprime le code.
+4. Ajouter dans cPanel la tâche planifiée **toutes les 5 minutes** : `php /chemin/du/projet/bin/cron.php`.
+5. Se connecter à `/admin/connexion`, changer le mot de passe, puis renseigner les réglages (ils restent « non configurés » tant que les instances ne les ont pas validés).
+
+### 3. Sauvegardes chiffrées
+Écran **Système → Sauvegardes** (permission `system.manage`, super administrateur technique) et tâche planifiée `system.backup` (chaque nuit, les `BACKUP_KEEP` = 7 dernières gardées dans `storage/backups/`). Chaque sauvegarde = un fichier `.sql.enc` (toute la base) + un fichier `.files.enc` (pièces `storage/uploads/` et médiathèque `public/media/`), chiffrés AES-256-GCM avec `BACKUP_PASSPHRASE` : **sans cette phrase, aucune restauration**. Sans phrase d'au moins 16 caractères, aucune sauvegarde n'est écrite. **Les sauvegardes restent sur le même serveur : les télécharger régulièrement et les garder ailleurs** (une panne ou un piratage du serveur les emporterait). Le téléchargement est journalisé.
+
+### 4. Restaurer
+`php bin/restore.php --force storage/backups/mmmgci-AAAAMMJJ-HHMMSS.sql.enc storage/backups/mmmgci-AAAAMMJJ-HHMMSS.files.enc` (même `BACKUP_PASSPHRASE` dans `.env`). La restauration **remplace toute la base** : activer d'abord le mode maintenance. La copie SQL et la restauration sont couvertes par un test automatique (base de test) ; **la restauration n'a pas été jouée sur un hébergement réel**. Sans SSH : si le fournisseur n'offre pas de ligne de commande, demander l'exécution de cette commande au support ou restaurer par phpMyAdmin après déchiffrement sur un poste (`BackupService::decryptFile`).
+
+### 5. Mettre à jour
+Activer le **mode maintenance** (écran Système : le site public et l'Espace adhérent répondent 503, l'administration reste ouverte), faire une **sauvegarde**, envoyer les nouveaux fichiers (ne pas écraser `.env` ni `storage/`), puis **Système → Appliquer les migrations** (ou `php bin/migrate.php`), vérifier, désactiver la maintenance. Une migration qui échoue peut laisser la base partiellement modifiée : restaurer la sauvegarde. Si une nouvelle version change des tables utilisées dès la connexion, l'écran Système peut lui-même échouer : utiliser alors `php bin/migrate.php`.
+
+### 6. Limites connues et reports
+- **Conservation et anonymisation (T13.5) : non faites.** Les durées de conservation (`members.retention_months`, `social.retention_months`…) ne sont pas validées par les instances et aucune purge n'existe : rien n'est supprimé automatiquement. À faire quand les durées seront validées.
+- Documentation par rôle (guide utilisateur) et mesures de protection des données (loi n° 2013-450) : à rédiger avec la Mutuelle ; ce chapitre couvre l'exploitation technique seulement.
+- La sauvegarde charge chaque table ligne à ligne mais ne verrouille pas la base : une écriture pendant la sauvegarde peut donner une copie légèrement incohérente ; la lancer la nuit (tâche planifiée) ou en maintenance.
+- Migration `0031` (permission `system.manage`).
+
 ## Rôles et permissions
 
 Matrice complète : [`docs/conception/03-architecture.md`](docs/conception/03-architecture.md#a6-matrice-rôles--permissions-base-de-conception-configurable), section A6. Un compte peut cumuler plusieurs rôles (ses permissions s'additionnent).

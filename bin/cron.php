@@ -17,6 +17,14 @@ App\Modules\Site\ApplyFlow::register($scheduler, $db, new App\Core\Uploads($db, 
 $scheduler->register('espace.mail_messages', 5, static fn () => (new App\Modules\Espace\MemberMessages($db, new App\Modules\Auth\LinkMailer(
     static fn () => App\Core\Mailer::fromConfig($config), (string) $config->get('APP_URL', ''), !in_array($config->get('APP_ENV', 'production'), ['local', 'testing'], true))))->mailPending());
 
+// Sauvegarde chiffrée de nuit (base + pièces) : seulement si BACKUP_PASSPHRASE est renseignée ; les 7 dernières sont gardées (BACKUP_KEEP).
+$scheduler->register('system.backup', 1440, static function () use ($db, $config): void {
+    if (mb_strlen((string) $config->get('BACKUP_PASSPHRASE', '')) < 16) {
+        throw new RuntimeException('BACKUP_PASSPHRASE absente ou trop courte : aucune sauvegarde faite.');
+    }
+    (new App\Modules\System\BackupService($db, dirname(__DIR__), dirname(__DIR__) . '/storage/backups', (string) $config->get('BACKUP_PASSPHRASE'), max(1, (int) $config->get('BACKUP_KEEP', 7))))->run();
+});
+
 $results = $scheduler->run(time());
 foreach ($results as $task => $status) {
     echo "$task: $status\n";

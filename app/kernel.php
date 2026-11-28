@@ -100,9 +100,10 @@ return static function (Config $config, bool $httpSession, array $overrides = []
         new \App\Modules\Members\MemberService($db(), $audit(), new Settings($db()), new \App\Core\Sequence($db()), new MemberScope($db(), $gate())), $memberMessages()));
     $arrears = $once(static fn (): \App\Modules\Contributions\ArrearsService => new \App\Modules\Contributions\ArrearsService($db(), new MemberScope($db(), $gate()), new Settings($db()), $audit()));
     $memberSocial = $once(static fn (): \App\Modules\Espace\MemberSocialService => new \App\Modules\Espace\MemberSocialService($db(), $audit(), new \App\Core\Sequence($db()), $uploads(), new Settings($db())));
+    $maintenanceFlag = (string) ($overrides['maintenance_flag'] ?? __DIR__ . '/../storage/maintenance.flag');
     $services = compact('config', 'session', 'csrf', 'db', 'gate', 'auth', 'audit', 'mailer', 'defer', 'clock', 'view', 'uploads') + [
         'member_session' => $memberSession, 'member_csrf' => $memberCsrf, 'member_auth' => $memberAuth, 'member_accounts' => $memberAccounts,
-        'member_messages' => $memberMessages, 'member_social' => $memberSocial, 'corrections' => $corrections, 'arrears' => $arrears, 'require_member' => new RequireMember($memberAuth), 'require_member_write' => new RequireMemberWrite($view, $memberCsrf),
+        'maintenance_flag' => $maintenanceFlag, 'member_messages' => $memberMessages, 'member_social' => $memberSocial, 'corrections' => $corrections, 'arrears' => $arrears, 'require_member' => new RequireMember($memberAuth), 'require_member_write' => new RequireMemberWrite($view, $memberCsrf),
     ];
 
     $titles = [400 => 'Requête invalide', 403 => 'Accès refusé', 404 => 'Page introuvable', 405 => 'Méthode non autorisée', 419 => 'Session expirée'];
@@ -126,6 +127,21 @@ return static function (Config $config, bool $httpSession, array $overrides = []
     return new App($config, $router, [
         new ForceHttps((string) $config->get('APP_ENV', 'production')),
         new SecurityHeaders(),
+        // Mode maintenance (fichier storage/maintenance.flag) : 503 pour le site public et l'Espace adhérent ; l'administration reste ouverte pour le désactiver.
+        new class($maintenanceFlag) implements Middleware {
+            public function __construct(private string $flag)
+            {
+            }
+
+            public function handle(Request $r, callable $next): Response
+            {
+                if (is_file($this->flag) && !VerifyCsrf::isAdmin($r->path())) {
+                    return new Response('<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Maintenance — MMMGCI</title></head><body style="font-family:sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem"><h1>Site en maintenance</h1><p>Le site est temporairement indisponible. Merci de revenir dans quelques instants.</p></body></html>',
+                        503, ['Retry-After' => '900', 'Cache-Control' => 'no-store', 'X-Robots-Tag' => 'noindex', 'Content-Type' => 'text/html; charset=utf-8']);
+                }
+                return $next($r);
+            }
+        },
         // Toute réponse sous /espace (redirections et erreurs comprises) : jamais en cache partagé, jamais indexée.
         new class implements Middleware {
             public function handle(Request $r, callable $next): Response
