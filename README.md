@@ -292,7 +292,7 @@ Espace personnel des adhérents sous `/espace` : session, cookie (`mmmgci_esp`, 
 
 **Aussi livré** : l'adhérent envoie les **pièces demandées** par l'instruction (3 fichiers au plus par envoi, PDF/JPG/PNG, réponse « santé : oui/non » obligatoire sans valeur par défaut ; la demande repasse « en cours d'examen ») ; **dépôt d'une demande en ligne** (C38) — **fermé tant que `espace.depot_demande_en_ligne` n'est pas validé à `true`** : la demande arrive « reçue » (canal `espace_adherent`), 3 demandes en ligne ouvertes au plus, aucun droit à une aide ; **messages d'avancement** (« Votre demande AS-… : Pièces demandées. », texte fixe, à chaque changement de statut simplifié) ; **e-mail « un message vous attend »** envoyé par la tâche planifiée `espace.mail_messages` (cron toutes les 5 minutes, un e-mail par adhérent, sans donnée personnelle ; rien ne part sans adresse ou sans e-mail configuré, le message reste dans l'Espace). Migration `0030` (`member_messages.mailed_at`).
 
-**PAS FAIT** : contrôle visuel Playwright/Taste de l'Espace à 360/390/768/1440 ; relecture indépendante des tâches 5 à 8 ; aucun essai de l'envoi réel d'e-mail (SMTP de l'hébergeur inconnu).
+**Contrôle visuel fait** (Playwright, 360/390/768/1440, base jetable, 8 pages de l'Espace) : aucun défilement horizontal, un seul `h1` par page, cibles tactiles ≥ 44 px sauf un lien de liste sur pointeur fin (messages). **PAS FAIT** : scripts Taste lint/inspect et `impeccable` sur l'Espace ; relecture indépendante des tâches 5 à 8 ; aucun essai de l'envoi réel d'e-mail (SMTP de l'hébergeur inconnu).
 
 ## Rôles et permissions
 
