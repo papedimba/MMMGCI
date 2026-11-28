@@ -36,7 +36,7 @@ final class EspaceDataIsolationTest extends AdminTestCase
             if ($r['method'] !== 'GET' || !str_starts_with($r['pattern'], '/espace')) {
                 continue;
             }
-            $path = str_replace('{number:[A-Za-z0-9-]{3,40}}', 'REC-BETA-1', $r['pattern']);
+            $path = str_replace('{number:[A-Za-z0-9-]{1,40}}', 'REC-BETA-1', $r['pattern']);
             if (str_contains($path, '{')) {
                 continue; // routes publiques à jeton (activation, lien de réinitialisation) : couvertes ailleurs
             }
