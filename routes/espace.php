@@ -44,6 +44,10 @@ return static function (Router $r, array $deps): void {
     $r->get('/espace/fiche', static fn (Request $q): Response => $esp()->profile($q), [$requireMember]);
     $r->get('/espace/photo', static fn (Request $q): Response => $esp()->photo($q), [$requireMember]);
     $r->get('/espace/messages', static fn (Request $q): Response => $esp()->messages($q), [$requireMember]);
+    $r->get('/espace/cotisations', static fn (Request $q): Response => $esp()->contributions($q), [$requireMember]);
+    $r->get('/espace/recus/{number:[A-Za-z0-9-]{3,40}}', static fn (Request $q): Response => $esp()->receipt($q), [$requireMember]);
+    $r->get('/espace/carte', static fn (Request $q): Response => $esp()->card($q), [$requireMember]);
+    $r->get('/espace/demandes', static fn (Request $q): Response => $esp()->requests($q), [$requireMember]);
     $r->get('/espace/fiche/correction', static fn (Request $q): Response => $esp()->correctionForm($q), $write);
     $r->post('/espace/fiche/correction', static fn (Request $q): Response => $esp()->correctionSubmit($q), $write);
 };
