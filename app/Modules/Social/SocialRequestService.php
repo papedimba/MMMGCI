@@ -303,6 +303,20 @@ final class SocialRequestService
     private function event(int $id, ?string $from, string $to, string $action, int $actor, ?string $comment): void
     {
         $this->db->insert('social_request_events', ['social_request_id' => $id, 'from_status' => $from, 'to_status' => $to, 'action' => $action, 'user_id' => $actor, 'comment' => $comment]);
+        $this->tellMember($id, $from, $to);
+    }
+
+    /** Message à l'adhérent (s'il a un compte) quand le statut SIMPLIFIÉ change : texte fixe, jamais de contenu de l'instruction. Dans la transaction, avant l'audit. */
+    private function tellMember(int $id, ?string $from, string $to): void
+    {
+        if ($from === null || SocialMemberView::STATUS[$from] === SocialMemberView::STATUS[$to]) {
+            return;
+        }
+        $r = $this->db->fetch('SELECT r.member_id, r.reference FROM social_requests r JOIN member_accounts a ON a.member_id = r.member_id WHERE r.id = ?', [$id]);
+        if ($r !== null) {
+            $this->db->insert('member_messages', ['member_id' => (int) $r['member_id'], 'kind' => 'demande_avancee', 'subject_ref' => $r['reference'],
+                'label' => SocialMemberView::STATUS[$to], 'link' => '/espace/demandes']);
+        }
     }
 
     /** @param array<string,mixed> $r @param array<string,mixed> $extra */

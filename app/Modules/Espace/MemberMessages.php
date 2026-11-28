@@ -35,6 +35,26 @@ final class MemberMessages
             static fn (string $link): string => "Un nouveau message vous attend dans votre Espace adhérent : $link", '/espace/messages');
     }
 
+    /**
+     * Tâche planifiée : un seul e-mail par adhérent pour ses messages non envoyés (récents, non lus). Sans adresse ou sans e-mail configuré, le message reste dans l'Espace.
+     * @return int nombre d'e-mails envoyés
+     */
+    public function mailPending(): int
+    {
+        $rows = $this->db->fetchAll('SELECT mm.member_id, b.email, MAX(mm.id) AS last_id FROM member_messages mm JOIN members b ON b.id = mm.member_id
+            WHERE mm.mailed_at IS NULL AND mm.read_at IS NULL AND mm.created_at > (NOW() - INTERVAL 3 DAY) GROUP BY mm.member_id, b.email LIMIT 200');
+        $sent = 0;
+        foreach ($rows as $r) {
+            if ($r['email'] !== null && $r['email'] !== '' && $this->mail !== null && $this->mail->ready()) {
+                $this->mail->send(['id' => 0, 'email' => $r['email']], '', 'Nouveau message — Espace adhérent MMMGCI',
+                    static fn (string $link): string => "Un nouveau message vous attend dans votre Espace adhérent : $link", '/espace/messages');
+                $sent++;
+            }
+            $this->db->query('UPDATE member_messages SET mailed_at = NOW() WHERE member_id = ? AND mailed_at IS NULL', [(int) $r['member_id']]);
+        }
+        return $sent;
+    }
+
     public function unread(int $memberId): int
     {
         return (int) $this->db->fetchValue('SELECT COUNT(*) FROM member_messages WHERE member_id = ? AND read_at IS NULL', [$memberId]);

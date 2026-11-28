@@ -39,7 +39,7 @@ return static function (Router $r, array $deps): void {
     $r->post('/espace/compte', static fn (Request $q): Response => $account()->changePassword($q), [$requireMember]);
     $write = [$requireMember, $deps['require_member_write']];
     $esp = static fn (): EspaceController => new EspaceController($view, $csrf, $db(), $deps['arrears'](), new SocialMemberView($db()), $deps['member_messages'](), $deps['corrections'](),
-        $deps['uploads'](), $session);
+        $deps['uploads'](), $session, $deps['member_social']());
     $r->get('/espace', static fn (Request $q): Response => $esp()->home($q), [$requireMember]);
     $r->get('/espace/fiche', static fn (Request $q): Response => $esp()->profile($q), [$requireMember]);
     $r->get('/espace/photo', static fn (Request $q): Response => $esp()->photo($q), [$requireMember]);
@@ -48,6 +48,9 @@ return static function (Router $r, array $deps): void {
     $r->get('/espace/recus/{number:[A-Za-z0-9-]{1,40}}', static fn (Request $q): Response => $esp()->receipt($q), [$requireMember]);
     $r->get('/espace/carte', static fn (Request $q): Response => $esp()->card($q), [$requireMember]);
     $r->get('/espace/demandes', static fn (Request $q): Response => $esp()->requests($q), [$requireMember]);
+    $r->get('/espace/demandes/nouvelle', static fn (Request $q): Response => $esp()->newRequestForm($q), $write);
+    $r->post('/espace/demandes/nouvelle', static fn (Request $q): Response => $esp()->newRequest($q), $write);
+    $r->post('/espace/demandes/{reference:[A-Za-z0-9-]{1,30}}/pieces', static fn (Request $q): Response => $esp()->addDocuments($q), $write);
     $r->get('/espace/fiche/correction', static fn (Request $q): Response => $esp()->correctionForm($q), $write);
     $r->post('/espace/fiche/correction', static fn (Request $q): Response => $esp()->correctionSubmit($q), $write);
 };

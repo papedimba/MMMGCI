@@ -13,5 +13,8 @@ Plan : `2026-11-28-l15-espace-adherent.md`. Exécuté en partie : tâches 1 à 4
 ## Questions pour les instances
 C38 (demande en ligne), table statut → accès (`ancien_marin`, suspendus en lecture seule), champs corrigeables et justificatifs, comptes d'ayants droit, SMS, conservation ; **gouvernance des codes** : qui imprime la lettre peut activer le compte à la place du membre ou en garder une copie.
 
+## Ajouts de fin de lot (faits directement)
+`MemberSocialService` (pièces de l'adhérent : sur SA demande « pièces demandées » seulement, 5 fichiers au plus par envoi, 20 par demande ; dépôt en ligne derrière le réglage, 3 ouvertes au plus), messages `demande_avancee` créés dans la transaction de L7 (`tellMember`), e-mail par la tâche `espace.mail_messages` (migration 0030).
+
 ## Reports (non faits)
-Dépôt de pièces par l'adhérent (T15.7 écriture) ; demande en ligne (T15.8, derrière `espace.depot_demande_en_ligne`) ; branchement de `MemberMessages::notifyByMail` et messages `demande_avancee` (hook dans les `event()` de L7) ; contrôle visuel Playwright et Taste de l'Espace ; relecture indépendante des tâches 5 et 6 ; mineurs des revues des tâches 2 à 4 (fichiers de revue supprimés avec le dossier de suivi) ; délai d'attente du verrou de connexion (10 s, 3 à 5 s conseillé sur hébergement mutualisé).
+Contrôle visuel Playwright/Taste de l'Espace ; relecture indépendante des tâches 5 à 8 ; essai réel de l'e-mail ; mineurs des revues des tâches 2 à 4 ; délai d'attente du verrou de connexion (10 s, 3 à 5 s conseillé sur hébergement mutualisé).

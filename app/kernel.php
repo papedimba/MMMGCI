@@ -99,9 +99,10 @@ return static function (Config $config, bool $httpSession, array $overrides = []
     $corrections = $once(static fn (): \App\Modules\Espace\CorrectionService => new \App\Modules\Espace\CorrectionService($db(), $audit(), $gate(), new MemberScope($db(), $gate()),
         new \App\Modules\Members\MemberService($db(), $audit(), new Settings($db()), new \App\Core\Sequence($db()), new MemberScope($db(), $gate())), $memberMessages()));
     $arrears = $once(static fn (): \App\Modules\Contributions\ArrearsService => new \App\Modules\Contributions\ArrearsService($db(), new MemberScope($db(), $gate()), new Settings($db()), $audit()));
+    $memberSocial = $once(static fn (): \App\Modules\Espace\MemberSocialService => new \App\Modules\Espace\MemberSocialService($db(), $audit(), new \App\Core\Sequence($db()), $uploads(), new Settings($db())));
     $services = compact('config', 'session', 'csrf', 'db', 'gate', 'auth', 'audit', 'mailer', 'defer', 'clock', 'view', 'uploads') + [
         'member_session' => $memberSession, 'member_csrf' => $memberCsrf, 'member_auth' => $memberAuth, 'member_accounts' => $memberAccounts,
-        'member_messages' => $memberMessages, 'corrections' => $corrections, 'arrears' => $arrears, 'require_member' => new RequireMember($memberAuth), 'require_member_write' => new RequireMemberWrite($view, $memberCsrf),
+        'member_messages' => $memberMessages, 'member_social' => $memberSocial, 'corrections' => $corrections, 'arrears' => $arrears, 'require_member' => new RequireMember($memberAuth), 'require_member_write' => new RequireMemberWrite($view, $memberCsrf),
     ];
 
     $titles = [400 => 'Requête invalide', 403 => 'Accès refusé', 404 => 'Page introuvable', 405 => 'Méthode non autorisée', 419 => 'Session expirée'];

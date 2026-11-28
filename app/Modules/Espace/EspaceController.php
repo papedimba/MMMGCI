@@ -18,7 +18,7 @@ use DomainException;
 final class EspaceController
 {
     public function __construct(private View $view, private Csrf $csrf, private Database $db, private ArrearsService $arrears, private SocialMemberView $social,
-        private MemberMessages $messages, private CorrectionService $corrections, private Uploads $uploads, private $session)
+        private MemberMessages $messages, private CorrectionService $corrections, private Uploads $uploads, private $session, private MemberSocialService $memberSocial)
     {
     }
 
@@ -119,7 +119,44 @@ final class EspaceController
 
     public function requests(Request $r): Response
     {
-        return $this->page($r, 'espace/requests', 'Mes demandes d\'assistance', ['requests' => $this->social->requestsOf($this->mid($r))]);
+        return $this->page($r, 'espace/requests', 'Mes demandes d\'assistance', ['requests' => $this->social->requestsOf($this->mid($r)),
+            'filing' => $this->memberSocial->onlineFilingOpen(), 'error' => $this->session->pullFlash('error')]);
+    }
+
+    /** Pièces demandées : jusqu'à 3 fichiers, réponse « santé : oui/non » obligatoire et sans valeur par défaut. */
+    public function addDocuments(Request $r): Response
+    {
+        $files = array_values(array_filter([$r->file('piece1'), $r->file('piece2'), $r->file('piece3')]));
+        $m = $r->input('sante');
+        try {
+            $n = $this->memberSocial->addDocuments((int) $r->attribute('member')['account_id'], (string) $r->attribute('reference'), $files, $m === 'oui' ? true : ($m === 'non' ? false : null));
+        } catch (DomainException|\App\Core\UploadError $e) {
+            $this->session->flash('error', $e->getMessage());
+            return Response::redirect('/espace/demandes');
+        }
+        $this->session->flash('ok', $n . ' pièce' . ($n > 1 ? 's envoyées' : ' envoyée') . '. Votre demande repasse en cours d\'examen.');
+        return Response::redirect('/espace/demandes');
+    }
+
+    public function newRequestForm(Request $r, ?string $error = null, array $values = []): Response
+    {
+        if (!$this->memberSocial->onlineFilingOpen()) {
+            return Response::redirect('/espace/demandes');
+        }
+        $deps = $this->db->fetchAll('SELECT id, last_name, first_names, relationship FROM member_beneficiaries WHERE member_id = ? ORDER BY id', [$this->mid($r)]);
+        return $this->page($r, 'espace/new-request', 'Nouvelle demande d\'assistance', ['types' => $this->memberSocial->types(), 'deps' => $deps, 'values' => $values, 'error' => $error], $error === null ? 200 : 422);
+    }
+
+    public function newRequest(Request $r): Response
+    {
+        $in = ['type_id' => $r->input('type_id'), 'description' => $r->input('description'), 'beneficiary_id' => $r->input('beneficiary_id')];
+        try {
+            $ref = $this->memberSocial->submit((int) $r->attribute('member')['account_id'], $in);
+        } catch (DomainException $e) {
+            return $this->newRequestForm($r, $e->getMessage(), $in);
+        }
+        $this->session->flash('ok', "Votre demande $ref a été enregistrée. Elle sera examinée par la Mutuelle : elle ne donne aucun droit automatique à une aide.");
+        return Response::redirect('/espace/demandes');
     }
 
     private function mid(Request $r): int

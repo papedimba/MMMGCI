@@ -13,6 +13,10 @@ App\Modules\Cms\CmsScheduler::register($scheduler, $db, new App\Core\Audit($db, 
 App\Modules\Site\ApplyFlow::register($scheduler, $db, new App\Core\Uploads($db, dirname(__DIR__) . '/storage/uploads/private', dirname(__DIR__) . '/public/media',
     max(1, (int) $config->get('UPLOAD_MAX_MB', 5)) * 1048576));
 
+// Espace adhérent : e-mail « un message vous attend » (une fois par adhérent, sans aucune donnée personnelle dans le texte).
+$scheduler->register('espace.mail_messages', 5, static fn () => (new App\Modules\Espace\MemberMessages($db, new App\Modules\Auth\LinkMailer(
+    static fn () => App\Core\Mailer::fromConfig($config), (string) $config->get('APP_URL', ''), !in_array($config->get('APP_ENV', 'production'), ['local', 'testing'], true))))->mailPending());
+
 $results = $scheduler->run(time());
 foreach ($results as $task => $status) {
     echo "$task: $status\n";
