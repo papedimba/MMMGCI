@@ -547,7 +547,7 @@ final class PublicPagesTest extends AdminTestCase
         $this->assertStringContainsString('Rue du &quot;port&quot; &amp; quai', $html, 'adresse validée, échappée');
         $this->assertStringNotContainsString('contact@exemple.ci', $html, 'courriel non validé');
         $this->assertStringNotContainsString('01 02 03 04', $html, 'téléphone non validé');
-        $this->assertStringNotContainsString('href="/adhesion"><span>', $html, 'un menu publié remplace le lien de secours');
+        $this->assertStringNotContainsString('pub-cta-top', $html, 'un menu publié remplace le lien de secours (le bouton principal de l\'en-tête reste, lui, toujours présent)');
     }
 
     public function test_specific_routes_still_win_over_the_catch_all(): void
