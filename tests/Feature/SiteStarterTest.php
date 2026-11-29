@@ -55,4 +55,20 @@ final class SiteStarterTest extends AdminTestCase
         $this->actingAs($this->createUser('lect-' . bin2hex(random_bytes(3)) . '@x.test', ['lecture_seule']));
         $this->assertSame(403, $this->request('POST', '/admin/site/pages/contenu-depart', ['mode' => 'brouillon'])->status());
     }
+
+    public function test_template_pages_are_drafts_never_published_and_hold_no_invented_text(): void
+    {
+        $this->emptySite();
+        $this->actingAs($this->createUser('com2-' . bin2hex(random_bytes(3)) . '@x.test', ['resp_communication']));
+        $this->request('POST', '/admin/site/pages/contenu-depart', ['mode' => 'publie']);
+        foreach (\App\Modules\Site\ContentSeed::TEMPLATE_PAGES as $slug) {
+            $row = $this->db->fetch('SELECT id, status FROM cms_pages WHERE slug = ?', [$slug]);
+            $this->assertNotNull($row, $slug);
+            $this->assertSame('brouillon', $row['status'], "$slug ne doit jamais être publié automatiquement");
+            $this->assertSame(404, $this->request('GET', "/$slug")->status());
+            $blocks = (string) $this->db->fetchValue('SELECT blocks FROM cms_pages WHERE id = ?', [$row['id']]);
+            $this->assertStringContainsString('À COMPLÉTER', $blocks, $slug);
+        }
+        $this->assertGreaterThanOrEqual(10, $this->published());
+    }
 }

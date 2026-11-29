@@ -55,6 +55,12 @@ $link = static function (array $item, string $class = ''): string {
 </head>
 <body class="public">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
+<?php if (isset($contacts['contact_phone']) || isset($contacts['contact_email'])): ?>
+<div class="pub-reach"><p>Nous joindre :
+<?php if (isset($contacts['contact_phone'])): ?><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= e($contacts['contact_phone']) ?></a><?php endif; ?>
+<?php if (isset($contacts['contact_email'])): ?><a href="<?= e('mailto:' . $contacts['contact_email']) ?>"><?= e($contacts['contact_email']) ?></a><?php endif; ?>
+</p></div>
+<?php endif; ?>
 <header class="pub-top">
 <a class="pub-brand" href="/">
 <img class="pub-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire, Maritime Oceans and Hospitality Services" width="118" height="104">

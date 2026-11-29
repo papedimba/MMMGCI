@@ -40,6 +40,9 @@ final class ContentFidelityTest extends AdminTestCase
         $texts = [];
         foreach ($this->db->fetchAll('SELECT id FROM cms_pages') as $r) {
             $p = $pages->get((int) $r['id']);
+            if (in_array($p['slug'], ContentSeed::TEMPLATE_PAGES, true)) {
+                continue; // modèles à compléter : aucun texte du cahier des charges, contrôlés par SiteStarterTest
+            }
             array_push($texts, $p['title'], (string) $p['excerpt']);
             foreach ($p['blocks'] as $b) {
                 match ($b['type']) {

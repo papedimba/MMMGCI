@@ -6,6 +6,9 @@ body.public main { flex: 1; display: flex; flex-direction: column; }
 main:focus { outline: none; }
 
 /* En-tête : barre blanche, logo, menu ; sur téléphone emblème et bouton « Menu ». */
+.pub-reach { background: var(--navy-900, var(--ink)); color: #fff; padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2)); font-size: var(--text-sm); }
+.pub-reach p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
+.pub-reach a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 600; text-decoration: underline; }
 .pub-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s2) max(var(--gutter), calc((100% - var(--wrap)) / 2)); background: var(--sheet); }
 .pub-brand { display: block; line-height: 0; }
 .pub-logo { display: none; height: 96px; width: auto; }

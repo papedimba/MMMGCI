@@ -312,9 +312,12 @@ final class ContactSeoTest extends AdminTestCase
         $html = $this->get('/contact')->body();
         $this->assertStringNotContainsString('01 02 03 04', $html);
         $this->assertStringNotContainsString('Nos coordonnées', $html);
+        $this->assertStringNotContainsString('Nous joindre', $html, 'bandeau absent tant que rien n\'est validé');
         $this->validate('contact_phone', '+225 07 08 09 10');
         $html = $this->get('/contact')->body();
         $this->assertStringContainsString('Nos coordonnées', $html);
+        $this->assertStringContainsString('Nous joindre', $html);
+        $this->assertStringContainsString('class="pub-reach"', $html);
         $this->assertStringContainsString('href="tel:+22507080910"', $html);
     }
 
