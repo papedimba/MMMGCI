@@ -110,6 +110,19 @@ final class Installer
         if ($code !== 0 || !preg_match('/notez-le maintenant\) : (\S+)/', $msg, $m)) {
             throw new DomainException($code !== 0 ? $msg : 'Création de l\'administrateur impossible.');
         }
+        $seed = $in['seed'] ?? 'non';
+        if (in_array($seed, ['brouillon', 'publie'], true)) {
+            try {
+                $adminId = (int) $db->fetchValue('SELECT id FROM users WHERE email = ?', [$email]);
+                $audit = new Audit($db, (string) $config->get('APP_KEY'));
+                $gate = new Gate($db);
+                $pages = new \App\Modules\Cms\PageService($db, $audit, $gate);
+                $content = new \App\Modules\Site\ContentSeed($db, $pages, new \App\Modules\Cms\MenuService($db, $audit, $gate, $pages), $gate);
+                $seed === 'publie' ? $content->runAndPublish($adminId) : $content->run($adminId);
+            } catch (\Throwable $e) {
+                error_log('Contenu de départ non créé à l\'installation : ' . get_class($e)); // à créer ensuite depuis Site web › Pages
+            }
+        }
         file_put_contents("{$this->root}/storage/installed.lock", gmdate('c') . "\n");
         @unlink("{$this->root}/storage/install.code");
         return ['admin_email' => $email, 'admin_password' => $m[1], 'backup_passphrase' => $values['BACKUP_PASSPHRASE']];

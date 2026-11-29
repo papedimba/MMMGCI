@@ -63,6 +63,8 @@ $field = static fn (string $n, string $l, string $t = 'text', string $hint = '')
 <?= $field('mail_from', 'Adresse d\'expédition des e-mails', 'email') ?>
 <?= $field('admin_name', 'Nom complet de l\'administrateur') ?>
 <?= $field('admin_email', 'Adresse e-mail de l\'administrateur', 'email') ?>
+<p><label for="seed">Contenu de départ du site (11 pages et menus du cahier des charges, non encore adopté : à relire)</label><br>
+<select class="control" id="seed" name="seed"><option value="publie">Créer et publier le site tout de suite</option><option value="brouillon">Créer en brouillon (à relire puis publier)</option><option value="non">Ne rien créer</option></select></p>
 <p><button class="btn btn-primary" type="submit">Installer</button></p>
 </form>
 <?php endif; ?>

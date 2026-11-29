@@ -10,6 +10,11 @@ $order = static fn (array $row, string $dir, string $label): string => '<form me
 ?>
 <?= ui('page-header', ['title' => 'Pages', 'subtitle' => 'Pages du site public, rangées par rubrique. Une page n\'est visible du public qu\'une fois publiée.'],
     ui('button', ['label' => 'Nouvelle page', 'href' => $base . '/nouvelle', 'icon' => 'plus'])) ?>
+<?php if ($rows === []): ?>
+<?= ui('panel', ['title' => 'Contenu de départ du site'], '<p>Le site est vide. Vous pouvez créer les <strong>11 pages et les menus</strong> tirés du <strong>cahier des charges 2026–2027</strong> (accueil, La Mutuelle, adhésion, actions sociales, emploi, formation, gouvernance, partenaires, contact…). <strong>Ce cahier n\'est pas encore adopté par les instances</strong> : relisez chaque page avant de la laisser en ligne. Mot du Président, historique, mentions légales, confidentialité et galerie ne sont pas inclus (à fournir par la Mutuelle).</p>'
+    . ($can('cms.pages.manage') ? '<form method="post" action="' . e($base) . '/contenu-depart"><input type="hidden" name="_csrf" value="' . e($csrfToken) . '"><input type="hidden" name="mode" value="brouillon">' . ui('button', ['label' => 'Créer en brouillon (à relire, puis publier)', 'type' => 'submit', 'variant' => 'secondary']) . '</form>' : '')
+    . ($can('cms.pages.manage') && $can('cms.publish') ? '<form method="post" action="' . e($base) . '/contenu-depart"><input type="hidden" name="_csrf" value="' . e($csrfToken) . '"><input type="hidden" name="mode" value="publie">' . ui('button', ['label' => 'Créer et publier tout de suite', 'type' => 'submit']) . '</form>' : '')) ?>
+<?php endif; ?>
 <?= ui('table', [
     'caption' => 'Pages du site',
     'empty' => ['title' => 'Aucune page', 'message' => 'Créez la première page du site.'],

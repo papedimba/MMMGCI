@@ -23,13 +23,27 @@ final class PageController
     private const BASE = '/admin/site/pages';
     private const FIELDS = ['title', 'slug', 'template', 'parent_id', 'excerpt', 'featured_media_id', 'og_media_id', 'seo_title', 'seo_description', 'canonical_url'];
 
-    public function __construct(private View $view, private Csrf $csrf, private Session $session, private Gate $gate, private PageService $pages)
+    public function __construct(private View $view, private Csrf $csrf, private Session $session, private Gate $gate, private PageService $pages, private ?\App\Modules\Site\ContentSeed $seed = null)
     {
     }
 
     public function index(Request $r): Response
     {
         return $this->render($r, 'admin/cms/pages/index', ['title' => 'Pages', 'rows' => $this->pages->tree()]);
+    }
+
+    /** Contenu de départ (textes du cahier des charges) : brouillons (cms.pages.manage) ou création puis publication (cms.pages.manage et cms.publish). */
+    public function starter(Request $r): Response
+    {
+        $user = (int) $r->attribute('user')['id'];
+        $publish = $r->input('mode') === 'publie';
+        if ($this->seed === null || !$this->gate->allows($user, 'cms.pages.manage') || ($publish && !$this->gate->allows($user, 'cms.publish'))) {
+            return $this->render($r, 'admin/cms/pages/index', ['title' => 'Pages', 'rows' => $this->pages->tree(), 'flash' => 'Action refusée : droit de rédaction (et de publication pour publier) nécessaire.'], 403);
+        }
+        $res = $publish ? $this->seed->runAndPublish($user) : $this->seed->run($user) + ['published' => 0, 'failed' => 0];
+        $this->session->flash('status', $res['created'] === 0 ? 'Le contenu de départ existe déjà : rien n\'a été modifié.'
+            : $res['created'] . ' élément(s) créé(s)' . ($publish ? ', ' . $res['published'] . ' page(s) publiée(s)' . ($res['failed'] > 0 ? ', ' . $res['failed'] . ' non publiée(s) (à publier à la main)' : '') : ' en brouillon (à relire puis publier)') . '.');
+        return Response::redirect('/admin/site/pages');
     }
 
     public function createForm(Request $r): Response

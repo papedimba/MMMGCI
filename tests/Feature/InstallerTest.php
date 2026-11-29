@@ -74,7 +74,8 @@ final class InstallerTest extends DatabaseTestCase
     {
         file_put_contents($this->root . '/storage/install.code', 'CODE-OK');
         $this->wipe();
-        $r = (new Installer($this->root))->install($this->input());
+        $r = (new Installer($this->root))->install($this->input(['seed' => 'publie']));
+        $this->assertGreaterThanOrEqual(10, (int) $this->db->fetchValue("SELECT COUNT(*) FROM cms_pages WHERE status = 'publie'"), 'le site de départ est publié à l\'installation');
         $this->assertSame('root@mmmgci.test', $r['admin_email']);
         $this->assertGreaterThanOrEqual(16, strlen($r['backup_passphrase']));
         $env = (string) file_get_contents($this->root . '/.env');

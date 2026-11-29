@@ -89,6 +89,30 @@ final class ContentSeed
         return ['created' => $created, 'skipped' => $skipped];
     }
 
+    /**
+     * Crée le contenu de départ PUIS publie les pages créées : action humaine explicite (écran Pages ou installateur), jamais le script bin/seed-site.php.
+     * Une page déjà existante n'est jamais touchée ni publiée. @return array{created:int, skipped:int, published:int, failed:int}
+     */
+    public function runAndPublish(int $actor): array
+    {
+        $before = array_column($this->db->fetchAll('SELECT slug FROM cms_pages'), 'slug');
+        $r = $this->run($actor);
+        $published = $failed = 0;
+        foreach (array_keys($this->definitions()) as $slug) {
+            if (in_array($slug, $before, true)) {
+                continue;
+            }
+            $id = $this->db->fetchValue('SELECT id FROM cms_pages WHERE slug = ?', [$slug]);
+            try {
+                $this->pages->publish((int) $id, $actor, null, (int) $this->pages->get((int) $id)['content_version']);
+                $published++;
+            } catch (\Throwable) {
+                $failed++;
+            }
+        }
+        return $r + ['published' => $published, 'failed' => $failed];
+    }
+
     /** @return array<string,callable(array<string,int>):array<string,mixed>> slug => données de page (ordre = ordre de création) */
     private function definitions(): array
     {
