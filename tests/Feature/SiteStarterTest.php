@@ -56,19 +56,30 @@ final class SiteStarterTest extends AdminTestCase
         $this->assertSame(403, $this->request('POST', '/admin/site/pages/contenu-depart', ['mode' => 'brouillon'])->status());
     }
 
-    public function test_template_pages_are_drafts_never_published_and_hold_no_invented_text(): void
+    public function test_publish_everything_includes_the_template_pages_and_draft_mode_keeps_them_drafts(): void
     {
         $this->emptySite();
         $this->actingAs($this->createUser('com2-' . bin2hex(random_bytes(3)) . '@x.test', ['resp_communication']));
-        $this->request('POST', '/admin/site/pages/contenu-depart', ['mode' => 'publie']);
+        $this->request('POST', '/admin/site/pages/contenu-depart', ['mode' => 'brouillon']);
         foreach (\App\Modules\Site\ContentSeed::TEMPLATE_PAGES as $slug) {
-            $row = $this->db->fetch('SELECT id, status FROM cms_pages WHERE slug = ?', [$slug]);
-            $this->assertNotNull($row, $slug);
-            $this->assertSame('brouillon', $row['status'], "$slug ne doit jamais être publié automatiquement");
+            $this->assertSame('brouillon', $this->db->fetchValue('SELECT status FROM cms_pages WHERE slug = ?', [$slug]), $slug);
             $this->assertSame(404, $this->request('GET', "/$slug")->status());
-            $blocks = (string) $this->db->fetchValue('SELECT blocks FROM cms_pages WHERE id = ?', [$row['id']]);
-            $this->assertStringContainsString('À COMPLÉTER', $blocks, $slug);
+            $this->assertStringContainsString('À COMPLÉTER', (string) $this->db->fetchValue('SELECT blocks FROM cms_pages WHERE slug = ?', [$slug]), $slug);
         }
-        $this->assertGreaterThanOrEqual(10, $this->published());
+        $this->assertSame(0, $this->published());
+        $this->assertSame(302, $this->request('POST', '/admin/site/pages/tout-publier')->status());
+        $this->assertSame(0, (int) $this->db->fetchValue("SELECT COUNT(*) FROM cms_pages WHERE status <> 'publie'"), 'toutes les pages sont publiées');
+        $this->assertSame(200, $this->request('GET', '/mentions-legales')->status());
+        $this->assertSame(200, $this->request('GET', '/confidentialite')->status());
+        $this->assertStringContainsString('Mentions légales', $this->request('GET', '/')->body(), 'lien du pied de page actif');
+    }
+
+    public function test_publish_all_needs_the_publish_right(): void
+    {
+        $this->emptySite();
+        $this->actingAs($this->createUser('sg2-' . bin2hex(random_bytes(3)) . '@x.test', ['secretaire_general']));
+        $this->request('POST', '/admin/site/pages/contenu-depart', ['mode' => 'brouillon']);
+        $this->assertSame(403, $this->request('POST', '/admin/site/pages/tout-publier')->status());
+        $this->assertSame(0, $this->published());
     }
 }

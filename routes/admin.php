@@ -354,6 +354,7 @@ return static function (Router $r, array $deps): void {
     // Pages : rédaction (cms.pages.manage) ou publication (cms.publish) ; publier exige cms.publish, contrôlé par PageService::transition.
     $editPages = [$requireAuth, $permission('cms.pages.manage', 'cms.publish')];
     $r->get('/admin/site/pages', static fn (Request $q): Response => $pages()->index($q), $editPages);
+    $r->post('/admin/site/pages/tout-publier', static fn (Request $q): Response => $pages()->publishAll($q), $editPages);
     $r->post('/admin/site/pages/contenu-depart', static fn (Request $q): Response => $pages()->starter($q), $editPages);
     $r->get('/admin/site/pages/nouvelle', static fn (Request $q): Response => $pages()->createForm($q), $editPages);
     $r->post('/admin/site/pages/nouvelle', static fn (Request $q): Response => $pages()->create($q), $editPages);

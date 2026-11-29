@@ -46,6 +46,18 @@ final class PageController
         return Response::redirect('/admin/site/pages');
     }
 
+    /** Publie d'un coup toutes les pages en brouillon : décision humaine, cms.publish ; les pages restent modifiables ensuite. */
+    public function publishAll(Request $r): Response
+    {
+        $user = (int) $r->attribute('user')['id'];
+        if ($this->seed === null || !$this->gate->allows($user, 'cms.publish')) {
+            return $this->render($r, 'admin/cms/pages/index', ['title' => 'Pages', 'rows' => $this->pages->tree(), 'flash' => 'Action refusée : le droit de publication est nécessaire.'], 403);
+        }
+        $res = $this->seed->publishAllDrafts($user);
+        $this->session->flash('status', $res['published'] . ' page(s) publiée(s)' . ($res['failed'] > 0 ? ', ' . $res['failed'] . ' non publiée(s) (à publier à la main)' : '') . '.');
+        return Response::redirect('/admin/site/pages');
+    }
+
     public function createForm(Request $r): Response
     {
         return $this->form($r, null, ['template' => 'standard'], [], []);

@@ -64,8 +64,8 @@ final class ContentSeedTest extends AdminTestCase
     public function test_seed_creates_only_drafts_and_never_publishes(): void
     {
         $r = $this->seed()->run($this->admin);
-        $this->assertSame(['created' => 13, 'skipped' => 0], $r); // 11 pages + 2 menus
-        $this->assertSame(11, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'));
+        $this->assertSame(['created' => 17, 'skipped' => 0], $r); // 15 pages (dont 4 modèles à compléter) + 2 menus
+        $this->assertSame(15, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'));
         $this->assertSame(0, (int) $this->db->fetchValue("SELECT COUNT(*) FROM cms_pages WHERE status <> 'brouillon' OR published_by IS NOT NULL OR published_at IS NOT NULL"));
         $this->assertSame(0, (int) $this->db->fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action IN ('cms.page_published','cms.page_scheduled','cms.menu_saved')"));
         $this->assertSame(2, (int) $this->db->fetchValue("SELECT COUNT(*) FROM audit_logs WHERE action = 'cms.menu_seeded'"));
@@ -80,11 +80,11 @@ final class ContentSeedTest extends AdminTestCase
         $this->db->query('DELETE FROM cms_menu_items WHERE menu_id = (SELECT id FROM cms_menus WHERE location = ?) AND label = ?', ['footer', 'Partenaires']);
         $before = (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_menu_items');
         $r = $this->seed()->run($this->admin);
-        $this->assertSame(['created' => 0, 'skipped' => 13], $r);
+        $this->assertSame(['created' => 0, 'skipped' => 17], $r);
         $this->assertSame('Titre modifié par un humain', $this->seeded()['formation']['title']);
         $this->assertSame('Mon texte', $this->seeded()['formation']['blocks'][0]['text']);
         $this->assertSame($before, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_menu_items'), 'un menu non vide n\'est jamais complété ni écrasé');
-        $this->assertSame(11, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'));
+        $this->assertSame(15, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'));
     }
 
     public function test_every_text_block_has_a_charter_source(): void
@@ -126,8 +126,11 @@ final class ContentSeedTest extends AdminTestCase
     public function test_pages_without_source_are_not_created_and_checklist_shown(): void
     {
         $this->seed()->run($this->admin);
-        foreach (['mot-du-president', 'historique', 'mentions-legales', 'confidentialite', 'galerie', 'galeries', 'actualites', 'evenements', 'documents'] as $slug) {
+        foreach (['galerie', 'galeries', 'actualites', 'evenements', 'documents'] as $slug) {
             $this->assertNull($this->db->fetchValue('SELECT id FROM cms_pages WHERE slug = ?', [$slug]), $slug);
+        }
+        foreach (ContentSeed::TEMPLATE_PAGES as $slug) { // modèles à compléter : créés en brouillon, sans texte inventé
+            $this->assertNotNull($this->db->fetchValue('SELECT id FROM cms_pages WHERE slug = ?', [$slug]), $slug);
         }
         $this->actingAs($this->author);
         $body = $this->request('GET', '/admin/site/pages')->body();
@@ -152,7 +155,7 @@ final class ContentSeedTest extends AdminTestCase
         }
         $this->assertSame([], $menus->publicItems('header'));
         $this->assertSame([], $menus->publicItems('footer'));
-        $this->assertSame(['Documents', 'Partenaires'], array_column($menus->items('footer'), 'label'), 'pas de lien « Fonds de solidarité » sans sa réserve');
+        $this->assertSame(['Documents', 'Mentions légales', 'Confidentialité', 'Partenaires'], array_column($menus->items('footer'), 'label'), 'pas de lien « Fonds de solidarité » sans sa réserve');
         $this->publishAll();
         $this->assertSame(['La Mutuelle', 'Adhésion', 'Actions sociales', 'Emploi', 'Formation', 'Contact'], array_column($menus->publicItems('header'), 'label'), 'Actualités reste inactif');
     }
@@ -208,7 +211,10 @@ final class ContentSeedTest extends AdminTestCase
         $walk = function (mixed $v) use (&$walk, &$strings): void {
             is_array($v) ? array_map($walk, $v) : (is_string($v) ? $strings[] = html_entity_decode(strip_tags($v)) : null);
         };
-        foreach ($this->seeded() as $p) {
+        foreach ($this->seeded() as $slug => $p) {
+            if (in_array($slug, ContentSeed::TEMPLATE_PAGES, true)) {
+                continue; // modèles « À COMPLÉTER » : contrôlés par SiteStarterTest ; ils citent la loi n° 2013-450 pour être validés par la Mutuelle
+            }
             $walk([$p['title'], $p['excerpt'], $p['blocks']]);
         }
         $this->assertNotEmpty($strings);
@@ -238,7 +244,7 @@ final class ContentSeedTest extends AdminTestCase
         $this->assertSame(0, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'), 'rien n\'est créé en cas de refus');
         [$code] = $seed->cli(['--actor=admin@x.test']);
         $this->assertSame(0, $code);
-        $this->assertSame(11, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'));
+        $this->assertSame(15, (int) $this->db->fetchValue('SELECT COUNT(*) FROM cms_pages'));
     }
 
     public function test_block_source_field_is_validated_and_kept(): void

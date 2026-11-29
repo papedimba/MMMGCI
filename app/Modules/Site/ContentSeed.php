@@ -23,8 +23,8 @@ final class ContentSeed
     private const ONE_OBJECTIVE = 'Objectif spécifique';
 
     /**
-     * Modèles à compléter : le cahier des charges n'en dit rien, donc AUCUN texte n'est inventé. Créés en brouillon avec des champs « [À COMPLÉTER] » et
-     * jamais publiés par le contenu de départ, même avec « publier tout de suite » : la Mutuelle les rédige, les fait valider (textes juridiques compris), puis les publie.
+     * Modèles à compléter : le cahier des charges n'en dit rien, donc AUCUN texte n'est inventé : champs « [À COMPLÉTER] ». Sur décision du commanditaire (29/11/2026) ils sont
+     * publiés avec le reste quand on choisit « publier tout de suite » (modifiables ensuite) ; en mode brouillon ils restent des brouillons.
      */
     public const TEMPLATE_PAGES = ['mot-du-president', 'historique', 'mentions-legales', 'confidentialite'];
 
@@ -105,7 +105,7 @@ final class ContentSeed
         $r = $this->run($actor);
         $published = $failed = 0;
         foreach (array_keys($this->definitions()) as $slug) {
-            if (in_array($slug, $before, true) || in_array($slug, self::TEMPLATE_PAGES, true)) {
+            if (in_array($slug, $before, true)) {
                 continue;
             }
             $id = $this->db->fetchValue('SELECT id FROM cms_pages WHERE slug = ?', [$slug]);
@@ -117,6 +117,21 @@ final class ContentSeed
             }
         }
         return $r + ['published' => $published, 'failed' => $failed];
+    }
+
+    /** Publie toutes les pages en brouillon ou en relecture (action humaine, cms.publish). @return array{published:int, failed:int} */
+    public function publishAllDrafts(int $actor): array
+    {
+        $published = $failed = 0;
+        foreach (array_column($this->db->fetchAll("SELECT id FROM cms_pages WHERE status IN ('brouillon', 'en_relecture') ORDER BY id"), 'id') as $id) {
+            try {
+                $this->pages->publish((int) $id, $actor, null, (int) $this->pages->get((int) $id)['content_version']);
+                $published++;
+            } catch (\Throwable) {
+                $failed++;
+            }
+        }
+        return ['published' => $published, 'failed' => $failed];
     }
 
     /** @return array<string,callable(array<string,int>):array<string,mixed>> slug => données de page (ordre = ordre de création) */
@@ -288,8 +303,8 @@ final class ContentSeed
     private function footerMenu(array $ids): array
     {
         return [['label' => 'Documents', 'url' => '/documents', 'depth' => 0, 'is_active' => 0],
-            ['label' => 'Mentions légales', 'page_id' => $ids['mentions-legales'], 'depth' => 0, 'is_active' => 0],
-            ['label' => 'Confidentialité', 'page_id' => $ids['confidentialite'], 'depth' => 0, 'is_active' => 0],
+            ['label' => 'Mentions légales', 'page_id' => $ids['mentions-legales'], 'depth' => 0, 'is_active' => 1],
+            ['label' => 'Confidentialité', 'page_id' => $ids['confidentialite'], 'depth' => 0, 'is_active' => 1],
             ['label' => 'Partenaires', 'page_id' => $ids['partenaires'], 'depth' => 0, 'is_active' => 1]];
     }
 }

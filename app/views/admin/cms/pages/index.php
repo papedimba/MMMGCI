@@ -11,9 +11,14 @@ $order = static fn (array $row, string $dir, string $label): string => '<form me
 <?= ui('page-header', ['title' => 'Pages', 'subtitle' => 'Pages du site public, rangées par rubrique. Une page n\'est visible du public qu\'une fois publiée.'],
     ui('button', ['label' => 'Nouvelle page', 'href' => $base . '/nouvelle', 'icon' => 'plus'])) ?>
 <?php if ($rows === []): ?>
-<?= ui('panel', ['title' => 'Contenu de départ du site'], '<p>Le site est vide. Vous pouvez créer les <strong>11 pages et les menus</strong> tirés du <strong>cahier des charges 2026–2027</strong> (accueil, La Mutuelle, adhésion, actions sociales, emploi, formation, gouvernance, partenaires, contact…). <strong>Ce cahier n\'est pas encore adopté par les instances</strong> : relisez chaque page avant de la laisser en ligne. Mot du Président, historique, mentions légales, confidentialité et galerie ne sont pas inclus (à fournir par la Mutuelle).</p>'
+<?= ui('panel', ['title' => 'Contenu de départ du site'], '<p>Le site est vide. Vous pouvez créer les <strong>11 pages et les menus</strong> tirés du <strong>cahier des charges 2026–2027</strong> (accueil, La Mutuelle, adhésion, actions sociales, emploi, formation, gouvernance, partenaires, contact…). <strong>Ce cahier n\'est pas encore adopté par les instances</strong> : relisez chaque page avant de la laisser en ligne. Mot du Président, historique, mentions légales et confidentialité sont créés comme modèles « À COMPLÉTER » ; la galerie n\'est pas créée.</p>'
     . ($can('cms.pages.manage') ? '<form method="post" action="' . e($base) . '/contenu-depart"><input type="hidden" name="_csrf" value="' . e($csrfToken) . '"><input type="hidden" name="mode" value="brouillon">' . ui('button', ['label' => 'Créer en brouillon (à relire, puis publier)', 'type' => 'submit', 'variant' => 'secondary']) . '</form>' : '')
     . ($can('cms.pages.manage') && $can('cms.publish') ? '<form method="post" action="' . e($base) . '/contenu-depart"><input type="hidden" name="_csrf" value="' . e($csrfToken) . '"><input type="hidden" name="mode" value="publie">' . ui('button', ['label' => 'Créer et publier tout de suite', 'type' => 'submit']) . '</form>' : '')) ?>
+<?php endif; ?>
+<?php if ($rows !== [] && $can('cms.publish') && array_filter($rows, static fn (array $p): bool => in_array($p['status'], ['brouillon', 'en_relecture'], true)) !== []): ?>
+<form method="post" action="<?= e($base) ?>/tout-publier"><input type="hidden" name="_csrf" value="<?= e($csrfToken) ?>">
+<?= ui('button', ['label' => 'Publier toutes les pages en brouillon', 'type' => 'submit', 'variant' => 'secondary']) ?>
+<span class="field-hint">Les pages restent modifiables ensuite. Les modèles contiennent des champs « À COMPLÉTER » visibles du public tant que vous ne les avez pas remplis.</span></form>
 <?php endif; ?>
 <?= ui('table', [
     'caption' => 'Pages du site',
