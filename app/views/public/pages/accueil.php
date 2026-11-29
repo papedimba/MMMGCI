@@ -63,7 +63,7 @@ foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossie
 <?php endforeach; ?>
 </nav>
 <?php endif; ?>
-<div class="home-band<?= $quick !== [] ? ' has-quick' : '' ?>">
+<div class="home-band<?= e($quick !== [] ? ' has-quick' : '') ?>">
 <div class="home-body">
 <?= $body ?>
 </div>
