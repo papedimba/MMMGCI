@@ -63,7 +63,7 @@ final class PublicDesignTest extends AdminTestCase
         $this->home();
         $html = $this->get('/')->body();
         $this->assertSame(1, substr_count($html, '<h1'));
-        $this->assertStringContainsString('Un nouveau jour se lève</h1>', $html);
+        $this->assertStringContainsString('Un nouveau jour se lève</span></h1>', $html);
         $this->assertStringNotContainsString('btn-primary" href="/adhesion"', $html, 'pas de page « adhesion » en ligne : pas de bouton principal');
         $this->assertStringContainsString('href="#aides">Voir les aides</a>', $html);
 
@@ -156,7 +156,7 @@ final class PublicDesignTest extends AdminTestCase
         $this->assertStringContainsString('<figcaption>Illustration : le livret maritime</figcaption>', $figure);
         $this->assertStringNotContainsStringIgnoringCase('photo', $figure);
         $this->assertStringNotContainsString('/media/', $figure);
-        $this->assertStringNotContainsString('<svg', $html, 'dessins servis comme fichiers, pas incrustés');
+        $this->assertDoesNotMatchRegularExpression('/<svg(?![^>]*class="icon")/', $html, 'dessins servis comme fichiers, pas incrustés (seules les icônes du sprite sont en ligne)');
 
         // Image à la une réelle, publique, avec texte alternatif : elle prend l'emplacement, sans mention « illustration ».
         $this->db->query('DELETE FROM cms_pages');

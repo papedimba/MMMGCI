@@ -55,12 +55,13 @@ $link = static function (array $item, string $class = ''): string {
 </head>
 <body class="public">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
-<?php if (isset($contacts['contact_phone']) || isset($contacts['contact_email'])): ?>
-<div class="pub-reach"><p>Nous joindre :
+<div class="pub-util"><div class="pub-util-in">
+<p class="pub-reach"><?php if (isset($contacts['contact_phone']) || isset($contacts['contact_email'])): ?>Nous joindre :
 <?php if (isset($contacts['contact_phone'])): ?><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= e($contacts['contact_phone']) ?></a><?php endif; ?>
 <?php if (isset($contacts['contact_email'])): ?><a href="<?= e('mailto:' . $contacts['contact_email']) ?>"><?= e($contacts['contact_email']) ?></a><?php endif; ?>
-</p></div>
-<?php endif; ?>
+<?php else: ?>Un nouveau jour se lève<?php endif; ?></p>
+<ul class="pub-util-links"><li><a href="/actualites">Actualités</a></li><li><a href="/documents">Documents</a></li><li><a class="pub-util-space" href="/espace/connexion"><?= ui_icon('users') ?><span>Espace adhérent</span></a></li></ul>
+</div></div>
 <header class="pub-top">
 <a class="pub-brand" href="/">
 <img class="pub-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire, Maritime Oceans and Hospitality Services" width="118" height="104">
@@ -82,6 +83,18 @@ $link = static function (array $item, string $class = ''): string {
 <?php endforeach; ?>
 </ul>
 </nav>
+<?php
+$hasContact = false;
+foreach ($header as $it) { $hasContact = $hasContact || plain($it['href'] ?? '') === '/contact'; }
+$adh = (string) ($site['cta'] ?? '');
+?>
+<?php if ($adh !== '' || $hasContact): ?><div class="pub-ctas">
+<?php if ($adh !== ''): ?><a class="btn btn-primary" href="<?= e($adh) ?>"><span><?= e($adh === '/adhesion-en-ligne' ? 'Demander mon adhésion' : 'Comment adhérer') ?></span></a>
+<?php endif; ?>
+<?php if ($hasContact): ?><a class="btn btn-secondary" href="/contact"><span>Nous contacter</span></a>
+<?php endif; ?>
+</div>
+<?php endif; ?>
 <?php elseif (!empty($site['adhesion'])): ?>
 <a class="btn btn-primary pub-cta-top" href="<?= e((string) $site['adhesion']) ?>"><span>Adhésion</span></a>
 <?php endif; ?>

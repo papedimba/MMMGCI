@@ -269,7 +269,10 @@ final class SiteController
             }
         }
         $adhesion = $header === [] ? $c->page('/adhesion') : null;
-        return ['header' => $header, 'footer' => $c->menu('footer'), 'contacts' => $contacts,
+        // Bouton principal de l'en-tête : le formulaire si l'adhésion en ligne est ouverte, sinon la page « adhesion » si elle est en ligne.
+        $page = $c->page('/adhesion');
+        $cta = ApplyFlow::isOpen($this->settings ??= ($this->makeSettings)()) ? '/adhesion-en-ligne' : ($page !== null && !isset($page['redirect']) ? '/adhesion' : null);
+        return ['header' => $header, 'footer' => $c->menu('footer'), 'contacts' => $contacts, 'cta' => $cta,
             'adhesion' => $adhesion !== null && !isset($adhesion['redirect']) ? '/adhesion' : null];
     }
 

@@ -10,12 +10,30 @@ $title = plain($page['title']);
 $excerpt = plain($page['excerpt'] ?? '');
 $hero ??= null;
 ?>
+<?php
+// Accès rapides : seulement vers les pages réellement en ligne (présentes dans le menu principal) ; textes de navigation tirés des rubriques du cahier des charges.
+$items = [];
+foreach (($site['header'] ?? []) as $it) {
+    $items[plain($it['href'] ?? '')] = $it;
+    foreach (($it['children'] ?? []) as $c) {
+        $items[plain($c['href'] ?? '')] = $c;
+    }
+}
+$quick = [];
+foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossier et carte de membre.'],
+    ['/actions-sociales', 'heart', 'Actions sociales', 'Domaines d’intervention, sous réserve des ressources et après examen du dossier.'],
+    ['/emploi', 'handshake', 'Emploi', 'Mise en relation avec les armements et diffusion d’opportunités.'],
+    ['/formation', 'anchor', 'Formation', 'Information et orientation vers les formations professionnelles.']] as [$href, $icon, $label, $text]) {
+    if (isset($items[$href])) {
+        $quick[] = [$href, $icon, $label, $text];
+    }
+}
+?>
 <article class="pub-home">
 <section class="home-hero" aria-labelledby="titre-accueil">
-<div class="home-card">
-<div class="cordage" aria-hidden="true"></div>
-<div class="home-card-in">
-<h1 id="titre-accueil"><?= e($title) ?></h1>
+<div class="home-copy">
+<p class="home-eyebrow">Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</p>
+<h1 id="titre-accueil"><span><?= e($title) ?></span></h1>
 <?php if ($excerpt !== ''): ?><p class="home-lead"><?= e($excerpt) ?></p>
 <?php endif; ?>
 <?php if (!empty($adhesion) || !empty($aides)): ?>
@@ -26,8 +44,8 @@ $hero ??= null;
 <?php endif; ?>
 </p>
 <?php endif; ?>
-<p class="home-issuer"><img src="/assets/img/emblem-80.png" alt="" width="56" height="56"><span>Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire<?php if (mb_strtolower($title) !== mb_strtolower($motto)): ?><em><?= e($motto) ?></em><?php endif; ?></span></p>
-</div>
+<?php if (mb_strtolower($title) !== mb_strtolower($motto)): ?><p class="home-motto"><?= e($motto) ?></p>
+<?php endif; ?>
 </div>
 <figure class="home-figure">
 <?php if ($hero !== null): ?>
@@ -38,7 +56,16 @@ $hero ??= null;
 <?php endif; ?>
 </figure>
 </section>
+<?php if ($quick !== []): ?>
+<nav class="home-quick" aria-label="Accès rapide">
+<?php foreach ($quick as [$href, $icon, $label, $text]): ?>
+<a class="home-quick-card" href="<?= e($href) ?>"><?= ui_icon($icon) ?><h2><?= e($label) ?></h2><p><?= e($text) ?></p><span class="more">Découvrir</span></a>
+<?php endforeach; ?>
+</nav>
+<?php endif; ?>
+<div class="home-band<?= $quick !== [] ? ' has-quick' : '' ?>">
 <div class="home-body">
 <?= $body ?>
+</div>
 </div>
 </article>

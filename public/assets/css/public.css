@@ -6,9 +6,6 @@ body.public main { flex: 1; display: flex; flex-direction: column; }
 main:focus { outline: none; }
 
 /* En-tête : barre blanche, logo, menu ; sur téléphone emblème et bouton « Menu ». */
-.pub-reach { background: var(--navy-900, var(--ink)); color: #fff; padding: 0 max(var(--gutter), calc((100% - var(--wrap)) / 2)); font-size: var(--text-sm); }
-.pub-reach p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
-.pub-reach a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 600; text-decoration: underline; }
 .pub-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s2) max(var(--gutter), calc((100% - var(--wrap)) / 2)); background: var(--sheet); }
 .pub-brand { display: block; line-height: 0; }
 .pub-logo { display: none; height: 96px; width: auto; }
@@ -339,3 +336,51 @@ html.js .pub-dossier-choices { display: grid; gap: var(--s2); }
 .contact-details address { font-style: normal; }
 .contact-details a { display: inline-flex; align-items: center; min-height: 48px; }
 .pub-body > .apply-card { background: var(--frame); max-width: 40rem; } /* feuille du formulaire sur le papier de la page intérieure */
+
+/* Mise en page institutionnelle (29/11/2026, à la demande du commanditaire) : barre utilitaire, en-tête à deux boutons et menus déroulants,
+   héro clair, accès rapides chevauchant le bandeau marine. Mêmes couleurs MMMGCI (marine, or, filet orange/blanc/vert). */
+.pub-util { background: var(--navy-950); color: #fff; font-size: var(--text-sm); }
+.pub-util-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s5); max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.pub-util p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
+.pub-util a { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; color: #fff; font-weight: 600; text-decoration: none; }
+.pub-util a:hover { text-decoration: underline; }
+.pub-util ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin-left: auto; }
+.pub-util-space { color: var(--gold-400); }
+.pub-ctas { display: none; }
+.pub-home { background: var(--sheet); color: var(--ink); }
+.home-hero { align-items: center; }
+.home-copy { display: grid; gap: var(--s4); align-content: center; }
+.home-eyebrow { margin: 0; color: var(--ink-2); font-weight: 600; }
+.home-copy h1 { font-size: clamp(2.5rem, 1.2rem + 5vw, 5rem); line-height: 1.04; letter-spacing: -.02em; color: var(--navy-900); max-width: 12ch; }
+.home-copy h1 span { text-decoration: underline; text-decoration-color: var(--gold-400); text-decoration-thickness: .06em; text-underline-offset: .2em; text-decoration-skip-ink: auto; }
+.home-lead { font-size: var(--text-lg); color: var(--ink); max-width: 40ch; margin: 0; }
+.home-motto { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); color: var(--gold-700); }
+.home-figure { position: relative; }
+.home-figure::before { content: ""; position: absolute; inset: 6% 0 0 8%; background: var(--ocean-100); border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%; }
+.home-figure img { position: relative; }
+.home-figure figcaption { position: relative; color: var(--ink-3); }
+.home-quick { position: relative; z-index: 2; display: grid; gap: var(--s4); max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); width: 100%; }
+.home-quick-card { display: grid; justify-items: center; align-content: start; gap: var(--s2); padding: var(--s5); background: var(--sheet); color: var(--ink); text-align: center; text-decoration: none; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 8px 24px rgb(7 22 49 / .12); transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.home-quick-card:hover, .home-quick-card:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 30px rgb(7 22 49 / .18); }
+.home-quick-card .icon { width: 40px; height: 40px; color: var(--navy-800); }
+.home-quick-card h2 { margin: 0; font-size: var(--text-xl); color: var(--navy-900); }
+.home-quick-card p { margin: 0; color: var(--ink-2); }
+.home-quick-card .more { margin-top: var(--s2); color: var(--navy-800); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: var(--text-sm); }
+.home-band { background: var(--navy-950); color: var(--paper); }
+.home-band.has-quick { margin-top: calc(-1 * var(--s8)); padding-top: var(--s8); }
+@media (min-width: 768px) {
+  .home-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .home-quick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pub-top { flex-wrap: nowrap; gap: var(--s5); }
+  .pub-menu { margin-right: auto; }
+  .pub-menu > ul { justify-content: flex-start; gap: 0 var(--s5); }
+  .pub-ctas { display: flex; gap: var(--s3); flex: none; }
+  .pub-ctas .btn { min-height: 44px; padding: 0 var(--s4); }
+  .pub-menu li > ul { display: none; position: absolute; top: 100%; left: calc(-1 * var(--s3)); z-index: 20; min-width: 240px; flex-direction: column; gap: 0; padding: var(--s2); background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 14px 32px rgb(7 22 49 / .18); font-size: var(--text-md); font-weight: 600; }
+  .pub-menu li:hover > ul, .pub-menu li:focus-within > ul { display: flex; }
+  .pub-menu li > ul a { padding: 0 var(--s3); border-radius: var(--r-sm); }
+  .pub-menu li > ul a:hover { background: var(--ocean-50); text-decoration: none; }
+  .pub-menu li:has(> ul) > a::after { content: ""; width: .42em; height: .42em; margin-left: .55em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+}
