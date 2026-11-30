@@ -384,3 +384,25 @@ html.js .pub-dossier-choices { display: grid; gap: var(--s2); }
   .pub-menu li > ul a:hover { background: var(--ocean-50); text-decoration: none; }
   .pub-menu li:has(> ul) > a::after { content: ""; width: .42em; height: .42em; margin-left: .55em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
 }
+
+/* Carrousel de l'accueil (au même niveau que le livret maritime). Sans JavaScript : bande défilante à accrochage ; avec : boutons, points, pause. */
+.home-carousel { position: relative; min-width: 0; }
+.hc-track { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; border-radius: var(--r-md); }
+.hc-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.hc-slide .home-figure, .hc-fig { margin: 0; display: grid; align-content: start; gap: var(--s2); }
+.hc-slide .home-figure img:not(.home-art) { aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+.hc-fig img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; background: var(--ocean-50); border-radius: var(--r-sm); }
+.hc-cover img { object-fit: cover; }
+.hc-contain img { object-fit: contain; }
+.hc-fig figcaption { position: relative; color: var(--ink-3); font-size: var(--text-sm); }
+.hc-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); margin-top: var(--s3); }
+.hc-controls[hidden] { display: none; }
+.hc-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--s3); border: 2px solid var(--navy-800); border-radius: var(--r-sm); background: var(--sheet); color: var(--navy-800); font-weight: 600; cursor: pointer; }
+.hc-btn:hover { background: var(--ocean-50); }
+.hc-btn .icon { width: 20px; height: 20px; }
+.hc-prev .icon { transform: rotate(180deg); }
+.hc-dots { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0; }
+.hc-dot { position: relative; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.hc-dot::after { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: var(--line-strong); }
+.hc-dot[aria-current="true"]::after { background: var(--navy-800); }
+@media (prefers-reduced-motion: no-preference) { .hc-track { scroll-behavior: smooth; } }

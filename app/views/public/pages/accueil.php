@@ -47,6 +47,16 @@ foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossie
 <?php if (mb_strtolower($title) !== mb_strtolower($motto)): ?><p class="home-motto"><?= e($motto) ?></p>
 <?php endif; ?>
 </div>
+<?php
+// Carrousel d'images au même niveau que le livret maritime : l'image à la une de la page (si elle existe) ou le livret en premier, puis les images de la Mutuelle
+// (affiches et photos fournies par elle). Sans JavaScript : bande défilante par balayage ; avec : boutons, points et défilement automatique pausable.
+$extra = require __DIR__ . '/_home_slides.php';
+$total = 1 + ($hero !== null ? 1 : 0) + count($extra);
+$n = 0;
+?>
+<div class="home-carousel" role="region" aria-roledescription="carrousel" aria-label="Images de la Mutuelle" data-carousel>
+<ul class="hc-track">
+<li class="hc-slide" role="group" aria-roledescription="diapositive" aria-label="<?= e((string) ++$n . ' sur ' . $total) ?>">
 <figure class="home-figure">
 <?php if ($hero !== null): ?>
 <?= responsive_img($hero, '(min-width: 60em) 40vw, 100vw', true) ?>
@@ -55,6 +65,26 @@ foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossie
 <figcaption>Illustration : le livret maritime</figcaption>
 <?php endif; ?>
 </figure>
+</li>
+<?php if ($hero !== null): ?>
+<li class="hc-slide" role="group" aria-roledescription="diapositive" aria-label="<?= e((string) ++$n . ' sur ' . $total) ?>">
+<figure class="hc-fig hc-contain"><img src="/assets/img/art/livret.svg" alt="Illustration d'un livret maritime ouvert, tamponné d'une ancre" width="480" height="360" loading="lazy"><figcaption>Illustration : le livret maritime</figcaption></figure>
+</li>
+<?php endif; ?>
+<?php foreach ($extra as $sl): ?>
+<li class="hc-slide" role="group" aria-roledescription="diapositive" aria-label="<?= e((string) ++$n . ' sur ' . $total) ?>">
+<figure class="hc-fig hc-<?= e($sl['fit']) ?>"><img src="<?= e(asset_url('/assets/img/home/' . $sl['file'] . '-1100.jpg')) ?>" srcset="<?= e(asset_url('/assets/img/home/' . $sl['file'] . '-640.jpg')) ?> 640w, <?= e(asset_url('/assets/img/home/' . $sl['file'] . '-1100.jpg')) ?> 1100w" sizes="(min-width: 60em) 40vw, 100vw" alt="<?= e($sl['alt']) ?>" width="<?= e((string) $sl['w']) ?>" height="<?= e((string) $sl['h']) ?>" loading="lazy" decoding="async"><figcaption><?= e($sl['caption']) ?></figcaption></figure>
+</li>
+<?php endforeach; ?>
+</ul>
+<div class="hc-controls" hidden>
+<button type="button" class="hc-btn hc-prev" data-hc-prev aria-label="Image précédente"><?= ui_icon('chevron-right') ?></button>
+<button type="button" class="hc-btn hc-play" data-hc-play aria-label="Mettre en pause le défilement automatique"><span>Pause</span></button>
+<button type="button" class="hc-btn hc-next" data-hc-next aria-label="Image suivante"><?= ui_icon('chevron-right') ?></button>
+<span class="hc-dots" data-hc-dots></span>
+</div>
+<script src="<?= e(asset_url('/assets/js/carousel.js')) ?>" defer></script>
+</div>
 </section>
 <?php if ($quick !== []): ?>
 <nav class="home-quick" aria-label="Accès rapide">

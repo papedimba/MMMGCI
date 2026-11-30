@@ -163,7 +163,9 @@ final class PublicDesignTest extends AdminTestCase
         $file = $this->db->insert('files', ['disk' => 'public', 'path' => '2026/11/' . bin2hex(random_bytes(4)) . '.jpg', 'original_name' => 'x', 'mime' => 'image/jpeg', 'size' => 1, 'sha256' => str_repeat('0', 64)]);
         $media = $this->db->insert('cms_media', ['file_id' => $file, 'title' => 'Port', 'alt' => 'Navires à quai']);
         $this->home(['featured_media_id' => $media]);
-        $figure = substr(($html = $this->get('/')->body()), (int) strpos($html, '<figure class="home-figure">'), 400);
+        $html = $this->get('/')->body();
+        $start = (int) strpos($html, '<figure class="home-figure">');
+        $figure = substr($html, $start, (int) strpos($html, '</figure>', $start) - $start); // la première diapositive seulement
         $this->assertStringContainsString('alt="Navires à quai"', $figure);
         $this->assertStringContainsString('src="/media/2026/11/', $figure);
         $this->assertStringNotContainsString('livret.svg', $figure);
