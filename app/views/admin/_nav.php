@@ -26,6 +26,7 @@ return [
     ['Site web', 'Documents officiels', '/admin/site/documents', ['cms.pages.manage', 'cms.publish'], 'file'],
     ['Site web', 'Galeries', '/admin/site/galeries', ['cms.pages.manage', 'cms.publish'], 'file'],
     ['Site web', 'Bannières', '/admin/site/bannieres', ['cms.pages.manage', 'cms.publish'], 'file'],
+    ['Site web', 'Carrousel d\'accueil', '/admin/site/carrousel', ['cms.pages.manage', 'cms.publish'], 'file'],
     ['Site web', 'Témoignages', '/admin/site/temoignages', ['cms.pages.manage', 'cms.publish'], 'file'],
     ['Site web', 'Médias', '/admin/site/medias', ['cms.media.manage', 'cms.pages.manage'], 'file'],
     ['Site web', 'Formulaires reçus', '/admin/site/formulaires', 'cms.forms.manage', 'file'],

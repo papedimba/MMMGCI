@@ -406,3 +406,5 @@ html.js .pub-dossier-choices { display: grid; gap: var(--s2); }
 .hc-dot::after { content: ""; position: absolute; inset: 15px; border-radius: 50%; background: var(--line-strong); }
 .hc-dot[aria-current="true"]::after { background: var(--navy-800); }
 @media (prefers-reduced-motion: no-preference) { .hc-track { scroll-behavior: smooth; } }
+.hc-fig figcaption a { color: inherit; font-weight: 600; }
+.hc-text { display: block; margin-top: .15em; }

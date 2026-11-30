@@ -48,32 +48,27 @@ foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossie
 <?php endif; ?>
 </div>
 <?php
-// Carrousel d'images au même niveau que le livret maritime : l'image à la une de la page (si elle existe) ou le livret en premier, puis les images de la Mutuelle
-// (affiches et photos fournies par elle). Sans JavaScript : bande défilante par balayage ; avec : boutons, points et défilement automatique pausable.
-$extra = require __DIR__ . '/_home_slides.php';
-$total = 1 + ($hero !== null ? 1 : 0) + count($extra);
+// Carrousel d'images (modifiable dans l'administration : Site web › Carrousel d'accueil). L'image à la une de la page, si elle existe, passe en premier ;
+// sans diapositive publiée, le livret maritime reste affiché seul. Sans JavaScript : bande défilante au doigt ; avec : boutons, points et pause.
+$slides ??= [];
+if ($slides === [] && $hero === null) {
+    $slides = [['title' => 'Illustration : le livret maritime', 'body' => null, 'link' => null, 'fit' => 'contain',
+        'img' => ['url' => '/assets/img/art/livret.svg', 'alt' => "Illustration d'un livret maritime ouvert, tamponné d'une ancre", 'width' => null, 'height' => null, 'variants' => []]]];
+}
+$total = count($slides) + ($hero !== null ? 1 : 0);
 $n = 0;
 ?>
 <div class="home-carousel" role="region" aria-roledescription="carrousel" aria-label="Images de la Mutuelle" data-carousel>
 <ul class="hc-track">
-<li class="hc-slide" role="group" aria-roledescription="diapositive" aria-label="<?= e((string) ++$n . ' sur ' . $total) ?>">
-<figure class="home-figure">
-<?php if ($hero !== null): ?>
-<?= responsive_img($hero, '(min-width: 60em) 40vw, 100vw', true) ?>
-<?php else: ?>
-<img class="home-art" src="/assets/img/art/livret.svg" alt="Illustration d'un livret maritime ouvert, tamponné d'une ancre" width="480" height="360">
-<figcaption>Illustration : le livret maritime</figcaption>
-<?php endif; ?>
-</figure>
-</li>
 <?php if ($hero !== null): ?>
 <li class="hc-slide" role="group" aria-roledescription="diapositive" aria-label="<?= e((string) ++$n . ' sur ' . $total) ?>">
-<figure class="hc-fig hc-contain"><img src="/assets/img/art/livret.svg" alt="Illustration d'un livret maritime ouvert, tamponné d'une ancre" width="480" height="360" loading="lazy"><figcaption>Illustration : le livret maritime</figcaption></figure>
+<figure class="hc-fig hc-cover"><?= responsive_img($hero, '(min-width: 60em) 40vw, 100vw', true) ?></figure>
 </li>
 <?php endif; ?>
-<?php foreach ($extra as $sl): ?>
+<?php foreach ($slides as $sl): ?>
 <li class="hc-slide" role="group" aria-roledescription="diapositive" aria-label="<?= e((string) ++$n . ' sur ' . $total) ?>">
-<figure class="hc-fig hc-<?= e($sl['fit']) ?>"><img src="<?= e(asset_url('/assets/img/home/' . $sl['file'] . '-1100.jpg')) ?>" srcset="<?= e(asset_url('/assets/img/home/' . $sl['file'] . '-640.jpg')) ?> 640w, <?= e(asset_url('/assets/img/home/' . $sl['file'] . '-1100.jpg')) ?> 1100w" sizes="(min-width: 60em) 40vw, 100vw" alt="<?= e($sl['alt']) ?>" width="<?= e((string) $sl['w']) ?>" height="<?= e((string) $sl['h']) ?>" loading="lazy" decoding="async"><figcaption><?= e($sl['caption']) ?></figcaption></figure>
+<figure class="hc-fig hc-<?= e($sl['fit']) ?>"><?= responsive_img($sl['img'], '(min-width: 60em) 40vw, 100vw', $n === 1) ?>
+<figcaption><?php if ($sl['link'] !== null): ?><a href="<?= e($sl['link']) ?>"><?= e($sl['title']) ?></a><?php else: ?><?= e($sl['title']) ?><?php endif; ?><?php if ($sl['body'] !== null): ?><span class="hc-text"><?= e($sl['body']) ?></span><?php endif; ?></figcaption></figure>
 </li>
 <?php endforeach; ?>
 </ul>
@@ -83,7 +78,8 @@ $n = 0;
 <button type="button" class="hc-btn hc-next" data-hc-next aria-label="Image suivante"><?= ui_icon('chevron-right') ?></button>
 <span class="hc-dots" data-hc-dots></span>
 </div>
-<script src="<?= e(asset_url('/assets/js/carousel.js')) ?>" defer></script>
+<?php if ($total > 1): ?><script src="<?= e(asset_url('/assets/js/carousel.js')) ?>" defer></script>
+<?php endif; ?>
 </div>
 </section>
 <?php if ($quick !== []): ?>

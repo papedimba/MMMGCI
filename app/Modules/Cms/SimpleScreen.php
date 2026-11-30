@@ -29,7 +29,7 @@ abstract class SimpleScreen extends CmsScreen
 
     private function newWord(string $label): string
     {
-        return $label === 'bannière' ? 'Nouvelle ' : 'Nouveau '; // seul nom féminin des contenus simples
+        return in_array($label, ['bannière', 'diapositive'], true) ? 'Nouvelle ' : 'Nouveau '; // noms féminins des contenus simples
     }
 
     /** @return list<string> champs texte lus dans la requête */

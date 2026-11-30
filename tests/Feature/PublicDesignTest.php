@@ -151,9 +151,10 @@ final class PublicDesignTest extends AdminTestCase
     {
         $this->home();
         $html = $this->get('/')->body();
-        $figure = substr($html, (int) strpos($html, '<figure class="home-figure">'), 600);
+        $start = (int) strpos($html, '<figure class="hc-fig');
+        $figure = substr($html, $start, (int) strpos($html, '</figure>', $start) - $start); // la première diapositive : le livret maritime (dessin)
         $this->assertStringContainsString('src="/assets/img/art/livret.svg" alt="Illustration d', $figure);
-        $this->assertStringContainsString('<figcaption>Illustration : le livret maritime</figcaption>', $figure);
+        $this->assertStringContainsString('Illustration : le livret maritime</figcaption>', $figure);
         $this->assertStringNotContainsStringIgnoringCase('photo', $figure);
         $this->assertStringNotContainsString('/media/', $figure);
         $this->assertDoesNotMatchRegularExpression('/<svg(?![^>]*class="icon")/', $html, 'dessins servis comme fichiers, pas incrustés (seules les icônes du sprite sont en ligne)');
@@ -164,7 +165,7 @@ final class PublicDesignTest extends AdminTestCase
         $media = $this->db->insert('cms_media', ['file_id' => $file, 'title' => 'Port', 'alt' => 'Navires à quai']);
         $this->home(['featured_media_id' => $media]);
         $html = $this->get('/')->body();
-        $start = (int) strpos($html, '<figure class="home-figure">');
+        $start = (int) strpos($html, '<figure class="hc-fig');
         $figure = substr($html, $start, (int) strpos($html, '</figure>', $start) - $start); // la première diapositive seulement
         $this->assertStringContainsString('alt="Navires à quai"', $figure);
         $this->assertStringContainsString('src="/media/2026/11/', $figure);

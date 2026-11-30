@@ -173,6 +173,44 @@ final class PublishedContent
             static fn (array $d): bool => preg_match(self::MEDIA_PATH, substr((string) $d['url'], 7)) === 1 && str_starts_with((string) $d['url'], '/media/'))));
     }
 
+    /**
+     * Diapositives publiées du carrousel de l'accueil, dans l'ordre d'affichage. L'image vient de la médiathèque (publique) ou d'un fichier livré avec le site ;
+     * la description de la diapositive prime sur celle du média. @return list<array{title:string, body:?string, link:?string, fit:string, img:array<string,mixed>}>
+     */
+    public function homeSlides(): array
+    {
+        return $this->memo('home_slides', function (): array {
+            $out = [];
+            $rows = $this->db->fetchAll("SELECT s.title, s.body, s.link_url, s.fit, s.alt, s.asset_path, f.id AS file_id, f.path, f.mime, f.disk, m.alt AS media_alt
+                FROM cms_home_slides s LEFT JOIN cms_media m ON m.id = s.media_id LEFT JOIN files f ON f.id = m.file_id WHERE s.status = 'publie' ORDER BY s.sort_order, s.id LIMIT 12");
+            foreach ($rows as $r) {
+                if ($r['file_id'] !== null) {
+                    if ($r['disk'] !== 'public' || preg_match(self::MEDIA_PATH, (string) $r['path']) !== 1) {
+                        continue; // image non publique : jamais servie
+                    }
+                    $img = $this->fileRow(['id' => $r['file_id'], 'path' => $r['path'], 'mime' => $r['mime'], 'alt' => $r['media_alt']]);
+                } elseif ($r['asset_path'] !== null && preg_match('~^/assets/img/[A-Za-z0-9/_-]+(?:-1100)?\.(?:jpg|svg)$~', (string) $r['asset_path']) === 1) {
+                    $img = ['url' => $r['asset_path'], 'alt' => null, 'width' => null, 'height' => null, 'variants' => []];
+                    $small = preg_replace('~-1100\.jpg$~', '-640.jpg', (string) $r['asset_path']);
+                    if ($small !== $r['asset_path'] && is_file(dirname(__DIR__, 3) . '/public' . $small)) {
+                        $img['width'] = 1100;
+                        $img['variants'] = [['url' => $small, 'width' => 640]];
+                    }
+                } else {
+                    continue;
+                }
+                $img['alt'] = trim((string) $r['alt']) !== '' ? (string) $r['alt'] : $img['alt'];
+                if (trim((string) $img['alt']) === '') {
+                    continue; // jamais d'image sans description
+                }
+                $link = (string) $r['link_url'];
+                $out[] = ['title' => (string) $r['title'], 'body' => $r['body'] === null ? null : (string) $r['body'],
+                    'link' => $link !== '' && Blocks::isSafeUrl($link) ? $link : null, 'fit' => (string) $r['fit'], 'img' => $img];
+            }
+            return $out;
+        });
+    }
+
     /** @return list<array<string,mixed>> */
     public function banners(): array
     {

@@ -141,6 +141,7 @@ return static function (Router $r, array $deps): void {
     $events = static fn (): EventController => new EventController($view, $csrf, $session, $gate(), new EventService($db(), $audit(), $gate()));
     $officialDocuments = static fn (): OfficialDocumentController => new OfficialDocumentController($view, $csrf, $session, $gate(), new DocumentService($db(), $audit(), $gate()));
     $galleries = static fn (): GalleryController => new GalleryController($view, $csrf, $session, $gate(), new GalleryService($db(), $audit(), $gate()));
+    $homeSlides = static fn (): \App\Modules\Cms\HomeSlideController => new \App\Modules\Cms\HomeSlideController($view, $csrf, $session, $gate(), new \App\Modules\Cms\HomeSlideService($db(), $audit(), $gate()));
     $banners = static fn (): BannerController => new BannerController($view, $csrf, $session, $gate(), new BannerService($db(), $audit(), $gate()));
     $testimonials = static fn (): TestimonialController => new TestimonialController($view, $csrf, $session, $gate(), new TestimonialService($db(), $audit(), $gate(), new Settings($db()), $uploads()), new SensitiveAccess($db()));
     $siteSettings = static fn (): SiteSettings => new SiteSettings($db(), $audit(), $gate());
@@ -389,7 +390,7 @@ return static function (Router $r, array $deps): void {
     $r->post('/admin/site/menus/{location:\w+}', static fn (Request $q): Response => $menus()->save($q), $manageMenus);
 
     // Évènements (circuit complet), documents, galeries, bannières, témoignages : mêmes droits que les pages ; publier exige cms.publish (contrôlé par les services).
-    foreach (['evenements' => [$events, 'evenement'], 'documents' => [$officialDocuments, 'document'], 'galeries' => [$galleries, 'galerie'], 'bannieres' => [$banners, 'banniere'], 'temoignages' => [$testimonials, 'temoignage']] as $seg => [$ctl]) {
+    foreach (['evenements' => [$events, 'evenement'], 'documents' => [$officialDocuments, 'document'], 'galeries' => [$galleries, 'galerie'], 'bannieres' => [$banners, 'banniere'], 'carrousel' => [$homeSlides, 'diapositive'], 'temoignages' => [$testimonials, 'temoignage']] as $seg => [$ctl]) {
         $b = "/admin/site/$seg";
         $r->get($b, static fn (Request $q): Response => $ctl()->index($q), $editPages);
         $r->get("$b/nouveau", static fn (Request $q): Response => $ctl()->createForm($q), $editPages);

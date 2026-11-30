@@ -234,6 +234,10 @@ final class MediaService
         $this->registerUsageProvider('evenement', $byFile('evenement', 'SELECT id, title AS label FROM cms_events WHERE featured_file_id = ?'));
         $this->registerUsageProvider('banniere', $byFile('banniere', 'SELECT id, title AS label FROM cms_banners WHERE file_id = ?'));
         $this->registerUsageProvider('document', $byFile('document', 'SELECT id, title AS label FROM cms_documents WHERE file_id = ?'));
+        $this->registerUsageProvider('diapositive', function (int $id): array {
+            return array_map(static fn (array $r): array => ['type' => 'diapositive', 'id' => (int) $r['id'], 'label' => (string) $r['label']],
+                $this->db->fetchAll('SELECT id, title AS label FROM cms_home_slides WHERE media_id = ?', [$id]));
+        });
         $this->registerUsageProvider('galerie', function (int $id): array {
             return array_map(static fn (array $r): array => ['type' => 'galerie', 'id' => (int) $r['id'], 'label' => (string) $r['label']],
                 $this->db->fetchAll('SELECT DISTINCT g.id, g.title AS label FROM cms_gallery_items i JOIN cms_galleries g ON g.id = i.gallery_id WHERE i.media_id = ?', [$id]));

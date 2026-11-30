@@ -213,7 +213,7 @@ final class SiteController
             $hero = $page['featured_file_id'] === null ? null : $this->content()->fileUrl((int) $page['featured_file_id']);
             $adhesion = $this->content()->page('/adhesion');
             $open = ApplyFlow::isOpen($this->settings ??= ($this->makeSettings)());
-            $extra = ['hero' => $hero !== null && plain($hero['alt'] ?? '') !== '' && preg_match('~\.(?:jpe?g|png|webp|gif)$~i', $hero['url']) === 1 ? $hero : null,
+            $extra = ['slides' => $this->content()->homeSlides(), 'hero' => $hero !== null && plain($hero['alt'] ?? '') !== '' && preg_match('~\.(?:jpe?g|png|webp|gif)$~i', $hero['url']) === 1 ? $hero : null,
                 'adhesion' => $open ? '/adhesion-en-ligne' : ($adhesion !== null && !isset($adhesion['redirect']) ? '/adhesion' : null), 'adhesionOpen' => $open,
                 'aides' => array_filter(is_array($page['blocks'] ?? null) ? $page['blocks'] : [], static fn ($b): bool => is_array($b) && ($b['type'] ?? '') === 'domaines' && !empty($b['items'])) !== []];
         }
