@@ -11,7 +11,8 @@ $excerpt = plain($page['excerpt'] ?? '');
 $hero ??= null;
 ?>
 <?php
-// Accès rapides : seulement vers les pages réellement en ligne (présentes dans le menu principal) ; textes de navigation tirés des rubriques du cahier des charges.
+// Maquette du commanditaire (10/12/2026) : bandeau marine avec le carrousel, bande de valeurs, prestations, actualités, Espace Membre, puis les blocs de la page.
+// Contenu réel seulement : aucun chiffre, coordonnée ni actualité inventés ; les cartes ne pointent que vers des pages en ligne.
 $items = [];
 foreach (($site['header'] ?? []) as $it) {
     $items[plain($it['href'] ?? '')] = $it;
@@ -28,6 +29,7 @@ foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossie
         $quick[] = [$href, $icon, $label, $text];
     }
 }
+$news ??= [];
 ?>
 <article class="pub-home">
 <section class="home-hero" aria-labelledby="titre-accueil">
@@ -38,9 +40,9 @@ foreach ([['/adhesion', 'user-plus', 'Adhésion', 'Conditions, pièces du dossie
 <?php endif; ?>
 <?php if (!empty($adhesion) || !empty($aides)): ?>
 <p class="home-actions">
-<?php if (!empty($adhesion)): ?><a class="btn btn-primary" href="<?= e($adhesion) ?>"><span><?= e(empty($adhesionOpen) ? 'Comment adhérer' : 'Demander mon adhésion') ?></span></a>
+<?php if (!empty($adhesion)): ?><a class="btn btn-gold" href="<?= e($adhesion) ?>"><span><?= e(empty($adhesionOpen) ? 'Comment adhérer' : 'Devenir adhérent') ?></span></a>
 <?php endif; ?>
-<?php if (!empty($aides)): ?><a class="home-link" href="#aides">Voir les aides</a>
+<?php if (!empty($aides)): ?><a class="btn btn-outline-light" href="#aides"><span>Voir les aides</span></a>
 <?php endif; ?>
 </p>
 <?php endif; ?>
@@ -82,14 +84,51 @@ $n = 0;
 <?php endif; ?>
 </div>
 </section>
+<ul class="home-values" aria-label="Nos valeurs">
+<li><?= ui_icon('handshake') ?><span>Solidarité</span></li>
+<li><?= ui_icon('users') ?><span>Entraide</span></li>
+<li><?= ui_icon('heart') ?><span>Accompagnement social</span></li>
+<li><?= ui_icon('anchor') ?><span>Emploi et formation</span></li>
+</ul>
 <?php if ($quick !== []): ?>
+<section class="home-prestations" aria-labelledby="titre-prestations">
+<h2 id="titre-prestations"><span>Nos principales prestations</span></h2>
 <nav class="home-quick" aria-label="Accès rapide">
 <?php foreach ($quick as [$href, $icon, $label, $text]): ?>
-<a class="home-quick-card" href="<?= e($href) ?>"><?= ui_icon($icon) ?><h2><?= e($label) ?></h2><p><?= e($text) ?></p><span class="more">Découvrir</span></a>
+<a class="home-quick-card" href="<?= e($href) ?>"><?= ui_icon($icon) ?><h3><?= e($label) ?></h3><p><?= e($text) ?></p><span class="more">Découvrir</span></a>
 <?php endforeach; ?>
 </nav>
+</section>
 <?php endif; ?>
-<div class="home-band<?= e($quick !== [] ? ' has-quick' : '') ?>">
+<div class="home-split">
+<?php if ($news !== []): ?>
+<section class="home-news" aria-labelledby="titre-actus">
+<h2 id="titre-actus">Actualités &amp; communiqués <a href="/actualites">Voir tout</a></h2>
+<ul>
+<?php foreach ($news as $a): ?>
+<li><h3><a href="<?= e(sprintf(\App\Modules\Cms\PublishedContent::ARTICLE_PATH, plain($a['slug']))) ?>"><?= e(plain($a['title'])) ?></a></h3>
+<?php if (plain($a['published_at'] ?? '') !== ''): ?><p class="pub-meta"><?= e(date_long_fr(plain($a['published_at']))) ?></p>
+<?php endif; ?>
+<?php if (plain($a['excerpt'] ?? '') !== ''): ?><p><?= e(plain($a['excerpt'])) ?></p>
+<?php endif; ?>
+</li>
+<?php endforeach; ?>
+</ul>
+</section>
+<?php endif; ?>
+<section class="home-member" aria-labelledby="titre-membre">
+<h2 id="titre-membre">Espace Membre</h2>
+<p>Votre espace personnel, depuis un téléphone ou un ordinateur :</p>
+<ul>
+<li><?= ui_icon('check') ?><span>Suivre vos cotisations et vos reçus</span></li>
+<li><?= ui_icon('check') ?><span>Suivre vos demandes d’assistance</span></li>
+<li><?= ui_icon('check') ?><span>Consulter votre fiche et demander une correction</span></li>
+<li><?= ui_icon('check') ?><span>Retrouver votre carte de membre</span></li>
+</ul>
+<p><a class="btn btn-gold" href="/espace/connexion"><span>Se connecter</span></a></p>
+</section>
+</div>
+<div class="home-band">
 <div class="home-body">
 <?= $body ?>
 </div>

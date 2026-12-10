@@ -408,3 +408,122 @@ html.js .pub-dossier-choices { display: grid; gap: var(--s2); }
 @media (prefers-reduced-motion: no-preference) { .hc-track { scroll-behavior: smooth; } }
 .hc-fig figcaption a { color: inherit; font-weight: 600; }
 .hc-text { display: block; margin-top: .15em; }
+
+/* Maquette du commanditaire (10/12/2026) : en-tête sur deux étages (identité et coordonnées validées, puis barre de menu marine avec le bouton Espace Membre),
+   bandeau d'accueil marine, valeurs, prestations, Espace Membre, pied de page marine. Mêmes couleurs MMMGCI. */
+.pub-site-head { background: var(--sheet); }
+.psh-in { display: flex; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); max-width: calc(var(--wrap) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+.psh-top .psh-in { padding-top: var(--s2); padding-bottom: var(--s2); }
+.psh-brand { display: flex; align-items: center; gap: var(--s3); color: var(--navy-900); text-decoration: none; min-width: 0; }
+.psh-logo { flex: none; width: auto; height: 60px; mix-blend-mode: multiply; }
+.psh-name { display: grid; gap: 2px; min-width: 0; }
+.psh-name strong { font-size: clamp(.8rem, .62rem + .9vw, 1.45rem); line-height: 1.15; text-transform: uppercase; letter-spacing: .01em; color: var(--navy-900); }
+.psh-name em { font-family: var(--font-display); font-style: normal; font-size: var(--text-sm); color: var(--gold-700); }
+.psh-contacts { display: none; font-style: normal; }
+.psh-contacts a, .psh-addr { display: flex; align-items: center; gap: var(--s2); color: var(--navy-900); text-decoration: none; font-weight: 600; font-size: var(--text-sm); }
+.psh-contacts a { min-height: 32px; }
+.psh-contacts .icon { flex: none; width: 20px; height: 20px; color: var(--navy-800); }
+.psh-member { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border-radius: var(--r-sm); background: var(--gold-400); color: var(--navy-950); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.psh-member:hover { background: #DDBB6B; }
+.psh-member .icon { width: 20px; height: 20px; }
+.psh-bar { background: var(--navy-900); }
+.psh-bar .psh-in { flex-wrap: wrap; padding-top: var(--s1, 4px); padding-bottom: var(--s1, 4px); }
+.psh-bar .psh-member { display: none; }
+.psh-menu-btn { border-color: #fff; background: transparent; color: #fff; }
+.psh-menu-btn:hover, .psh-menu-btn[aria-expanded="true"] { background: rgb(255 255 255 / .12); }
+.psh-menu { flex-basis: 100%; }
+.psh-menu a { color: #fff; }
+.psh-menu a[href]:hover { color: var(--gold-400); }
+.psh-menu a .icon { width: 18px; height: 18px; margin-right: var(--s2); }
+.psh-menu li ul a { color: #fff; }
+html.js .psh-menu[data-open] > ul > li + li { border-top-color: rgb(255 255 255 / .18); }
+.pub-site-head :focus-visible { outline: var(--focus-ring-on-dark); }
+.psh-top :focus-visible { outline: var(--focus-ring); }
+@media (min-width: 1100px) {
+  .psh-logo { height: 96px; }
+  .psh-contacts { display: grid; gap: 0; }
+  .psh-member-top { display: none; }
+  .psh-bar .psh-member { display: inline-flex; }
+  .psh-bar .psh-in { flex-wrap: nowrap; }
+  .psh-menu { flex: 1; flex-basis: auto; }
+  .psh-menu > ul { justify-content: flex-start; gap: 0 var(--s5); padding: 0; }
+  .psh-menu > ul > li > a { min-height: 52px; }
+  .psh-menu li > ul { background: var(--sheet); }
+  .psh-menu li > ul a { color: var(--ink); }
+  .psh-menu li > ul a:hover { color: var(--navy-900); }
+}
+@media (max-width: 1099.98px) { .psh-top .psh-member-top { padding: 0 var(--s3); } }
+
+/* Bandeau d'accueil marine (texte, boutons, carrousel). */
+.pub-home .home-hero { max-width: none; margin: 0; padding: var(--s6) max(var(--gutter), calc((100% - var(--wrap)) / 2)); background: linear-gradient(135deg, var(--navy-950), var(--navy-800) 55%, var(--ocean-600)); color: #fff; }
+.pub-home .home-eyebrow { color: var(--ocean-100); }
+.pub-home .home-copy h1 { color: #fff; }
+.pub-home .home-lead { color: #fff; }
+.pub-home .home-motto { color: var(--gold-400); }
+.btn-outline-light { background: transparent; color: #fff; border: 2px solid #fff; }
+.btn-outline-light:hover { background: rgb(255 255 255 / .14); }
+.pub-home .home-actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin: 0; }
+.pub-home .home-hero :focus-visible { outline: var(--focus-ring-on-dark); }
+.home-hero .hc-fig img { border-radius: var(--r-md); }
+.home-hero .hc-fig figcaption { color: var(--ocean-100); }
+.home-hero .hc-fig figcaption a { color: #fff; }
+.home-hero .hc-btn { background: transparent; color: #fff; border-color: #fff; }
+.home-hero .hc-btn:hover { background: rgb(255 255 255 / .14); }
+.home-hero .hc-dot::after { background: rgb(255 255 255 / .4); }
+.home-hero .hc-dot[aria-current="true"]::after { background: var(--gold-400); }
+.home-hero .home-carousel { color: #fff; }
+.home-values { list-style: none; margin: 0; padding: var(--s3) max(var(--gutter), calc((100% - var(--wrap)) / 2)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s4); background: var(--ocean-50); border-bottom: 1px solid var(--line); }
+.home-values li { display: flex; align-items: center; gap: var(--s3); min-height: 56px; font-weight: 700; color: var(--navy-900); }
+.home-values .icon { flex: none; width: 36px; height: 36px; color: var(--navy-800); }
+.home-prestations { padding: var(--s6) max(var(--gutter), calc((100% - var(--wrap)) / 2)); background: var(--sheet); text-align: center; }
+.home-prestations h2 { display: flex; align-items: center; justify-content: center; gap: var(--s4); margin: 0 0 var(--s5); font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem); color: var(--navy-900); }
+.home-prestations h2::before, .home-prestations h2::after { content: ""; flex: 0 1 80px; height: 3px; background: var(--gold-400); border-radius: 2px; }
+.home-prestations .home-quick { padding: 0; margin: 0; max-width: none; }
+.home-split { display: grid; gap: var(--s5); padding: var(--s5) max(var(--gutter), calc((100% - var(--wrap)) / 2)) var(--s7); background: var(--sheet); }
+.home-news h2 { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); font-size: var(--text-xl); color: var(--navy-900); }
+.home-news h2 a { font-size: var(--text-md); font-weight: 600; color: var(--navy-800); }
+.home-news ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.home-news li { padding-bottom: var(--s4); border-bottom: 1px solid var(--line); }
+.home-news h3 { margin: 0 0 var(--s1, 4px); font-size: var(--text-lg); }
+.home-news h3 a { color: var(--navy-900); }
+.home-member { padding: var(--s5); border-radius: var(--r-md); background: linear-gradient(135deg, var(--navy-900), var(--ocean-600)); color: #fff; }
+.home-member h2 { color: #fff; font-size: var(--text-xl); }
+.home-member ul { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s2); }
+.home-member li { display: flex; align-items: center; gap: var(--s2); }
+.home-member .icon { flex: none; width: 20px; height: 20px; color: var(--gold-400); }
+.home-member :focus-visible { outline: var(--focus-ring-on-dark); }
+.home-band.has-quick { margin-top: 0; padding-top: 0; }
+@media (min-width: 768px) { .home-values { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) {
+  .pub-home .home-hero { padding-top: var(--s7); padding-bottom: var(--s7); }
+  .home-split:has(.home-news) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s6); }
+  .home-split:not(:has(.home-news)) .home-member { max-width: 44rem; margin: 0 auto; }
+}
+
+/* Pied de page marine : identité, liens utiles, contact (coordonnées validées seulement). */
+.pub-sfoot { background: var(--navy-900); color: #fff; padding: var(--s6) max(var(--gutter), calc((100% - var(--wrap)) / 2)) var(--s4); }
+.psf-in { display: grid; gap: var(--s5); }
+.psf-brand { display: grid; gap: var(--s2); justify-items: start; }
+.psf-brand img { border-radius: 50%; }
+.psf-brand p { margin: 0; color: var(--ocean-100); }
+.psf-brand .psf-name { font-family: var(--font-display); font-size: var(--text-2xl, 2rem); color: #fff; }
+.psf-brand .psf-motto { font-family: var(--font-display); color: var(--gold-400); }
+.psf-col h2 { margin: 0 0 var(--s2); font-size: var(--text-lg); color: #fff; }
+.psf-col ul { list-style: none; margin: 0; padding: 0; }
+.psf-col p { margin: 0 0 var(--s1, 4px); }
+.psf-col { font-style: normal; }
+.pub-sfoot a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-underline-offset: .2em; }
+.pub-sfoot a:hover { color: var(--gold-400); }
+.pub-sfoot :focus-visible { outline: var(--focus-ring-on-dark); }
+.psf-legal { margin: var(--s5) 0 0; padding-top: var(--s3); border-top: 1px solid rgb(255 255 255 / .2); font-size: var(--text-sm); color: var(--ocean-100); text-align: center; }
+.pub-sfoot .pub-credits { color: var(--ocean-100); font-size: var(--text-sm); }
+@media (min-width: 768px) { .psf-in { grid-template-columns: 2fr 1fr 1.4fr; } }
+/* Téléphone : en-tête compact (logo, nom sur trois lignes, bouton Espace Membre). */
+@media (max-width: 767.98px) {
+  .psh-top .psh-in { flex-wrap: nowrap; gap: var(--s2); }
+  .psh-logo { height: 48px; }
+  .psh-name strong { font-size: .7rem; letter-spacing: 0; }
+  .psh-name em { display: none; }
+  .psh-top .psh-member-top { flex: none; min-height: 44px; padding: 0 var(--s2); font-size: .78rem; line-height: 1.1; text-align: center; white-space: normal; max-width: 6.5rem; }
+  .psh-top .psh-member-top .icon { display: none; }
+}

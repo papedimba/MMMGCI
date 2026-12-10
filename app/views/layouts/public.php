@@ -55,22 +55,30 @@ $link = static function (array $item, string $class = ''): string {
 </head>
 <body class="public">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
-<div class="pub-util"><div class="pub-util-in">
-<p class="pub-reach"><?php if (isset($contacts['contact_phone']) || isset($contacts['contact_email'])): ?>Nous joindre :
-<?php if (isset($contacts['contact_phone'])): ?><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= e($contacts['contact_phone']) ?></a><?php endif; ?>
-<?php if (isset($contacts['contact_email'])): ?><a href="<?= e('mailto:' . $contacts['contact_email']) ?>"><?= e($contacts['contact_email']) ?></a><?php endif; ?>
-<?php else: ?>Un nouveau jour se lève<?php endif; ?></p>
-<ul class="pub-util-links"><li><a href="/actualites">Actualités</a></li><li><a href="/documents">Documents</a></li><li><a class="pub-util-space" href="/espace/connexion"><?= ui_icon('users') ?><span>Espace adhérent</span></a></li></ul>
-</div></div>
-<header class="pub-top">
-<a class="pub-brand" href="/">
-<img class="pub-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire, Maritime Oceans and Hospitality Services" width="118" height="104">
-<img class="pub-emblem" src="/assets/img/emblem-80.png" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire" width="56" height="56">
+<header class="pub-site-head">
+<div class="psh-top"><div class="psh-in">
+<a class="psh-brand" href="/">
+<img class="psh-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire, Maritime Oceans and Hospitality Services" width="118" height="104">
+<span class="psh-name"><strong>Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</strong><em>Un nouveau jour se lève</em></span>
 </a>
+<?php if ($contacts !== []): ?>
+<address class="pub-reach psh-contacts">
+<?php if (isset($contacts['contact_phone'])): ?><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= ui_icon('phone') ?><span><?= e($contacts['contact_phone']) ?></span></a>
+<?php endif; ?>
+<?php if (isset($contacts['contact_email'])): ?><a href="<?= e('mailto:' . $contacts['contact_email']) ?>"><?= ui_icon('mail') ?><span><?= e($contacts['contact_email']) ?></span></a>
+<?php endif; ?>
+<?php if (isset($contacts['address'])): ?><span class="psh-addr"><?= ui_icon('map-pin') ?><span><?= e(plain(preg_replace('~\s+~', ' ', $contacts['address']))) ?></span></span>
+<?php endif; ?>
+</address>
+<?php endif; ?>
+<a class="psh-member psh-member-top" href="/espace/connexion"><?= ui_icon('users') ?><span>Espace Membre</span></a>
+</div></div>
+<div class="psh-bar"><div class="psh-in">
 <?php if ($header !== []): ?>
-<button type="button" class="pub-menu-btn" data-menu-toggle aria-controls="menu-principal" aria-expanded="false" aria-label="Ouvrir le menu"><?= ui_icon('menu') ?><span>Menu</span></button>
-<nav class="pub-menu" id="menu-principal" aria-label="Menu principal">
+<button type="button" class="pub-menu-btn psh-menu-btn" data-menu-toggle aria-controls="menu-principal" aria-expanded="false" aria-label="Ouvrir le menu"><?= ui_icon('menu') ?><span>Menu</span></button>
+<nav class="pub-menu psh-menu" id="menu-principal" aria-label="Menu principal">
 <ul>
+<li><a href="/"><?= ui_icon('home') ?><span>Accueil</span></a></li>
 <?php foreach ($header as $item): ?>
 <li><?= $link($item) ?>
 <?php if (!empty($item['children']) && is_array($item['children'])): ?>
@@ -81,37 +89,40 @@ $link = static function (array $item, string $class = ''): string {
 <?php endif; ?>
 </li>
 <?php endforeach; ?>
+<li><a href="/actualites">Actualités</a></li>
+<li><a href="/documents">Documents</a></li>
 </ul>
 </nav>
-<?php
-$hasContact = false;
-foreach ($header as $it) { $hasContact = $hasContact || plain($it['href'] ?? '') === '/contact'; }
-$adh = (string) ($site['cta'] ?? '');
-?>
-<?php if ($adh !== '' || $hasContact): ?><div class="pub-ctas">
-<?php if ($adh !== ''): ?><a class="btn btn-primary" href="<?= e($adh) ?>"><span><?= e($adh === '/adhesion-en-ligne' ? 'Demander mon adhésion' : 'Comment adhérer') ?></span></a>
-<?php endif; ?>
-<?php if ($hasContact): ?><a class="btn btn-secondary" href="/contact"><span>Nous contacter</span></a>
-<?php endif; ?>
-</div>
-<?php endif; ?>
 <?php elseif (!empty($site['adhesion'])): ?>
 <a class="btn btn-primary pub-cta-top" href="<?= e((string) $site['adhesion']) ?>"><span>Adhésion</span></a>
 <?php endif; ?>
+<a class="psh-member" href="/espace/connexion"><?= ui_icon('users') ?><span>Espace Membre</span></a>
+</div></div>
 </header>
 <div class="flag" aria-hidden="true"><i class="flag-orange"></i><i class="flag-white"></i><i class="flag-green"></i></div>
 <main id="contenu" tabindex="-1">
 <?= $content ?>
 </main>
-<footer class="pub-foot">
-<div class="pub-foot-card">
-<div class="cordage" aria-hidden="true"></div>
-<div class="pub-foot-in">
-<p class="pub-foot-name">Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</p>
-<p class="pub-foot-motto">Un nouveau jour se lève</p>
-<img class="pub-foot-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="MMMGCI et MOHS, Maritime Oceans and Hospitality Services" width="118" height="104">
+<footer class="pub-sfoot">
+<div class="psf-in">
+<div class="psf-brand">
+<img src="/assets/img/emblem-80.png" alt="" width="72" height="72">
+<p class="psf-name">MMMGCI</p>
+<p>Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</p>
+<p class="psf-motto">Un nouveau jour se lève</p>
+</div>
+<?php if ($footer !== []): ?>
+<nav class="psf-col" aria-label="Pied de page">
+<h2>Liens utiles</h2>
+<ul>
+<?php foreach ($footer as $item): ?><li><?= $link($item) ?></li>
+<?php endforeach; ?>
+</ul>
+</nav>
+<?php endif; ?>
 <?php if ($contacts !== []): ?>
-<address class="pub-contacts">
+<address class="psf-col pub-contacts">
+<h2>Contactez-nous</h2>
 <?php if (isset($contacts['address'])): ?><p><?= e_lines($contacts['address']) ?></p>
 <?php endif; ?>
 <?php if (isset($contacts['contact_phone'])): ?><p><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= e($contacts['contact_phone']) ?></a></p>
@@ -124,18 +135,10 @@ $adh = (string) ($site['cta'] ?? '');
 <?php endif; ?>
 </address>
 <?php endif; ?>
-<?php if ($footer !== []): ?>
-<nav class="pub-foot-menu" aria-label="Pied de page">
-<ul>
-<?php foreach ($footer as $item): ?><li><?= $link($item) ?></li>
-<?php endforeach; ?>
-</ul>
-</nav>
-<?php endif; ?>
+</div>
 <?php if (!empty($imageCredits)): ?><p class="pub-credits"><?= e($imageCredits) ?></p>
 <?php endif; ?>
-</div>
-</div>
+<p class="psf-legal">© <?= e(date('Y')) ?> Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire — Tous droits réservés.</p>
 </footer>
 </body>
 </html>

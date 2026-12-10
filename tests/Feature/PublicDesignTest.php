@@ -64,13 +64,13 @@ final class PublicDesignTest extends AdminTestCase
         $html = $this->get('/')->body();
         $this->assertSame(1, substr_count($html, '<h1'));
         $this->assertStringContainsString('Un nouveau jour se lève</span></h1>', $html);
-        $this->assertStringNotContainsString('btn-primary" href="/adhesion"', $html, 'pas de page « adhesion » en ligne : pas de bouton principal');
-        $this->assertStringContainsString('href="#aides">Voir les aides</a>', $html);
+        $this->assertStringNotContainsString('btn-gold" href="/adhesion"', $html, 'pas de page « adhesion » en ligne : pas de bouton principal');
+        $this->assertStringContainsString('href="#aides"><span>Voir les aides</span></a>', $html);
 
         $this->publish(['title' => 'Demander mon adhésion', 'slug' => 'adhesion', 'blocks' => [['type' => 'titre', 'text' => 'Conditions', 'level' => '2']]]);
         $html = $this->get('/')->body();
         $main = substr($html, (int) strpos($html, '<main'));
-        $primary = strpos($main, '<a class="btn btn-primary" href="/adhesion"><span>Comment adhérer</span></a>');
+        $primary = strpos($main, '<a class="btn btn-gold" href="/adhesion"><span>Comment adhérer</span></a>');
         $this->assertNotFalse($primary);
         $this->assertLessThan(strpos($main, 'Voir les aides'), $primary, 'action principale avant la secondaire');
         $this->assertLessThan($primary, strpos($main, '<h1'), 'titre puis action');
@@ -81,7 +81,7 @@ final class PublicDesignTest extends AdminTestCase
         $s = new \App\Core\Settings($this->db);
         $s->validate('site', 'adhesion_open', true, $this->publisher, 'PV test');
         $s->validate('site', 'consent_text', 'Texte de consentement de test.', $this->publisher, 'PV test');
-        $this->assertStringContainsString('<a class="btn btn-primary" href="/adhesion-en-ligne"><span>Demander mon adhésion</span></a>', $this->get('/')->body());
+        $this->assertStringContainsString('<a class="btn btn-gold" href="/adhesion-en-ligne"><span>Devenir adhérent</span></a>', $this->get('/')->body());
     }
 
     public function test_menu_card_renders_domains_with_their_reservations(): void
@@ -185,10 +185,11 @@ final class PublicDesignTest extends AdminTestCase
             }
         }
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/public/assets/css/public.css');
-        $this->assertDoesNotMatchRegularExpression('~(?:linear|radial|conic)-gradient~', $css, 'aucun dégradé');
+        // Maquette du commanditaire (10/12/2026) : dégradés marine autorisés ; pas de dégradé radial ni conique.
+        $this->assertDoesNotMatchRegularExpression('~(?:radial|conic)-gradient~', $css, 'pas de dégradé radial ni conique');
         $site = strstr($css, '/* Vérification publique', true); // la vérification de carte et l'aperçu d'administration gardent le kit L2
         $this->assertIsString($site);
-        $this->assertDoesNotMatchRegularExpression('~border-radius:\s*var\(--r-(?:md|lg)\)~', $site, 'un seul rayon (--r-sm) sur le site public');
+        $this->assertDoesNotMatchRegularExpression('~border-radius:\s*var\(--r-lg\)~', $site, 'rayons --r-sm et --r-md seulement sur le site public');
         $this->assertDoesNotMatchRegularExpression('~font-family:\s*+(?!var\(--font-(?:display|body)\))~', $css, 'deux polices seulement');
     }
 

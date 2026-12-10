@@ -28,8 +28,8 @@ final class PublicShellTest extends DatabaseTestCase
         foreach (['flag-orange', 'flag-white', 'flag-green'] as $c) {
             $this->assertStringContainsString($c, $html);
         }
-        $this->assertStringContainsString('<footer class="pub-foot">', $html);
-        $this->assertStringContainsString('class="cordage"', $html);
+        $this->assertStringContainsString('<footer class="pub-sfoot">', $html);
+        $this->assertStringContainsString('Espace Membre', $html);
         $this->assertStringContainsString('href="/admin"', $html);
     }
 

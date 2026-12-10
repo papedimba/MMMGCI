@@ -11,7 +11,7 @@ final class Ui
     /** Liste blanche = symboles de public/assets/img/icons.svg. */
     public const ICONS = ['home', 'users', 'user-plus', 'inbox', 'coins', 'shield', 'heart', 'anchor', 'handshake', 'landmark', 'chart', 'file',
         'search', 'check', 'x', 'info', 'alert', 'menu', 'plus', 'chevron-down', 'chevron-right', 'logout', 'lock', 'key', 'eye', 'download',
-        'print', 'upload', 'calendar', 'clock'];
+        'print', 'upload', 'calendar', 'clock', 'phone', 'mail', 'map-pin'];
 
     /** @param array<string,mixed> $props */
     public static function render(string $component, array $props = [], string $slot = ''): string

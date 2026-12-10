@@ -106,7 +106,7 @@ final class SiteEndToEndTest extends AdminTestCase
         $this->assertSame(200, $this->call('GET', '/adhesion-en-ligne/etape/1')->status());
         $this->assertStringNotContainsString('name="category_id"', $this->call('GET', '/adhesion-en-ligne/etape/1')->body(), 'ouverture seule : encore fermée');
         $settings->validate('site', 'consent_text', 'Texte de consentement fourni par la Mutuelle (test).', $validator, 'PV test');
-        $this->assertStringContainsString('href="/adhesion-en-ligne"><span>Demander mon adhésion</span>', $this->call('GET', '/')->body());
+        $this->assertStringContainsString('href="/adhesion-en-ligne"><span>Devenir adhérent</span>', $this->call('GET', '/')->body());
 
         // 5. Demande en cinq étapes avec une pièce.
         $zone = $this->db->insert('zones', ['name' => 'Port E2E', 'type' => 'port']);
