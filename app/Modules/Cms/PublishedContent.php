@@ -174,6 +174,45 @@ final class PublishedContent
     }
 
     /**
+     * Recherche dans le titre et le résumé des pages et actualités EN LIGNE (sans accent ni casse, tous les mots demandés).
+     * shortcut: parcours des versions en ligne en mémoire, 200 résultats au plus ; passer à un index FULLTEXT si le site dépasse quelques centaines de pages.
+     * @return list<array{title:string,url:string,excerpt:string}>
+     */
+    public function search(string $query): array
+    {
+        $fold = static fn (string $t): string => strtr(mb_strtolower($t), ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'à' => 'a', 'â' => 'a', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', '’' => "'"]);
+        $words = array_values(array_filter(preg_split('/\s+/', $fold(mb_substr(trim($query), 0, 80))) ?: [], static fn (string $w): bool => mb_strlen($w) >= 2));
+        if ($words === []) {
+            return [];
+        }
+        $hit = static function (string $title, string $excerpt) use ($words, $fold): bool {
+            $hay = $fold($title . ' ' . $excerpt);
+            foreach ($words as $w) {
+                if (!str_contains($hay, $w)) {
+                    return false;
+                }
+            }
+            return true;
+        };
+        $out = [];
+        foreach ($this->sitemapEntries() as $e) {
+            if (str_starts_with($e['path'], '/actualites/') || str_starts_with($e['path'], '/evenements/')) {
+                continue;
+            }
+            $p = $this->page($e['path']);
+            if ($p !== null && !isset($p['redirect']) && $hit(plain($p['title'] ?? ''), plain($p['excerpt'] ?? ''))) {
+                $out[] = ['title' => plain($p['title']), 'url' => $e['path'], 'excerpt' => plain($p['excerpt'] ?? '')];
+            }
+        }
+        foreach ($this->articles->liveList(200) as $a) {
+            if ($hit(plain($a['title'] ?? ''), plain($a['excerpt'] ?? ''))) {
+                $out[] = ['title' => plain($a['title']), 'url' => sprintf(self::ARTICLE_PATH, plain($a['slug'])), 'excerpt' => plain($a['excerpt'] ?? '')];
+            }
+        }
+        return array_slice($out, 0, 200);
+    }
+
+    /**
      * Diapositives publiées du carrousel de l'accueil, dans l'ordre d'affichage. L'image vient de la médiathèque (publique) ou d'un fichier livré avec le site ;
      * la description de la diapositive prime sur celle du média. @return list<array{title:string, body:?string, link:?string, fit:string, img:array<string,mixed>}>
      */

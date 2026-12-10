@@ -312,12 +312,14 @@ final class ContactSeoTest extends AdminTestCase
         $html = $this->get('/contact')->body();
         $this->assertStringNotContainsString('01 02 03 04', $html);
         $this->assertStringNotContainsString('Nos coordonnées', $html);
-        $this->assertStringNotContainsString('psh-contacts', $html, 'coordonnées d\'en-tête absentes tant que rien n\'est validé');
+        $this->assertStringNotContainsString('01 02 03 04', $html);
+        $this->assertStringContainsString('+225 27 21 00 00 00', $html, 'valeur provisoire de la maquette tant que rien n\'est validé');
         $this->validate('contact_phone', '+225 07 08 09 10');
         $html = $this->get('/contact')->body();
         $this->assertStringContainsString('Nos coordonnées', $html);
         $this->assertStringContainsString('class="pub-reach psh-contacts"', $html);
         $this->assertStringContainsString('href="tel:+22507080910"', $html);
+        $this->assertStringNotContainsString('+225 27 21 00 00 00', $html, 'la valeur validée remplace la valeur provisoire');
     }
 
     public function test_form_session_only_on_exact_form_routes(): void

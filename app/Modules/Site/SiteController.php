@@ -114,6 +114,16 @@ final class SiteController
         });
     }
 
+    public function search(Request $r): Response
+    {
+        return $this->guarded($r, function () use ($r): Response {
+            $raw = $r->input('q');
+            $q = is_string($raw) ? mb_substr(trim($raw), 0, 80) : '';
+            return $this->html($this->layout('public/pages/recherche', ['title' => 'Recherche', 'q' => $q,
+                'results' => $q === '' ? [] : array_slice($this->content()->search($q), 0, 30), 'site' => $this->site(), 'noindex' => true]));
+        });
+    }
+
     public function documents(Request $r): Response
     {
         return $this->guarded($r, fn (): Response => $this->listPage('Documents', 'documents', $this->content()->documents()));
@@ -272,7 +282,8 @@ final class SiteController
         // Bouton principal de l'en-tête : le formulaire si l'adhésion en ligne est ouverte, sinon la page « adhesion » si elle est en ligne.
         $page = $c->page('/adhesion');
         $cta = ApplyFlow::isOpen($this->settings ??= ($this->makeSettings)()) ? '/adhesion-en-ligne' : ($page !== null && !isset($page['redirect']) ? '/adhesion' : null);
-        return ['header' => $header, 'footer' => $c->menu('footer'), 'contacts' => $contacts, 'cta' => $cta,
+        $vitrine = Vitrine::build(static fn (string $k): mixed => $s->publicValue($k));
+        return ['header' => $header, 'footer' => $c->menu('footer'), 'contacts' => $contacts, 'vitrine' => $vitrine, 'cta' => $cta,
             'adhesion' => $adhesion !== null && !isset($adhesion['redirect']) ? '/adhesion' : null];
     }
 

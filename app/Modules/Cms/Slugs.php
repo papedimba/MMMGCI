@@ -8,7 +8,7 @@ use DomainException;
 
 final class Slugs
 {
-    public const RESERVED = ['admin', 'verifier', 'espace', 'assets', 'media', 'sante', 'adhesion-en-ligne', 'partenariat', 'sitemap.xml', 'robots.txt', 'favicon.ico'];
+    public const RESERVED = ['admin', 'verifier', 'espace', 'assets', 'media', 'sante', 'recherche', 'adhesion-en-ligne', 'partenariat', 'sitemap.xml', 'robots.txt', 'favicon.ico'];
     /**
      * Listes servies par des routes fixes du site public (avant l'attrape-tout) : réservées aux PAGES seulement (une page à cette adresse ne serait jamais
      * visible) ; une étiquette ou une catégorie « Actualités » garde l'adresse « actualites » (ses URL ne croisent pas les pages).

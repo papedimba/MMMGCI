@@ -88,7 +88,7 @@ $n = 0;
 </ul>
 <?php $more = null; foreach (($site['header'] ?? []) as $it) { if (\App\Modules\Cms\Blocks::isSafeUrl(plain($it['href'] ?? '')) && plain($it['href'] ?? '') !== '' && !in_array(plain($it['href']), ['/adhesion', '/emploi', '/formation', '/actions-sociales'], true)) { $more = plain($it['href']); break; } } ?>
 <section class="home-about" aria-labelledby="titre-propos">
-<img src="/assets/img/art/navire.svg" alt="" width="520" height="200" loading="lazy">
+<img src="/assets/img/home/navire-640.jpg" srcset="/assets/img/home/navire-640.jpg 640w, /assets/img/home/navire-1100.jpg 1100w" sizes="(min-width: 60em) 30vw, 100vw" alt="Un porte-conteneurs bleu et rouge en mer, à l'approche d'un port" width="640" height="453" loading="lazy">
 <div>
 <h2 id="titre-propos">À propos de la Mutuelle</h2>
 <?php if ($excerpt !== ''): ?><p><?= e($excerpt) ?></p>
@@ -96,6 +96,13 @@ $n = 0;
 <?php if ($more !== null): ?><p><a class="btn btn-secondary" href="<?= e($more) ?>"><span>En savoir plus</span><?= ui_icon('chevron-right') ?></a></p>
 <?php endif; ?>
 </div>
+<?php $vit = $site['vitrine'] ?? []; $stats = [['users', 'stat_adherents', 'Adhérents'], ['users', 'stat_beneficiaires', 'Bénéficiaires'], ['anchor', 'stat_partenaires', 'Entreprises partenaires'], ['calendar', 'stat_anciennete', "d'existence"]]; ?>
+<?php if ($vit !== []): ?>
+<dl class="home-stats">
+<?php foreach ($stats as [$ic, $k, $lab]): ?><div><?= ui_icon($ic) ?><dt><?= e($vit[$k] ?? '') ?></dt><dd><?= e($lab) ?></dd></div>
+<?php endforeach; ?>
+</dl>
+<?php endif; ?>
 </section>
 <?php if ($quick !== []): ?>
 <section class="home-prestations" aria-labelledby="titre-prestations">
@@ -108,7 +115,12 @@ $n = 0;
 </section>
 <?php endif; ?>
 <div class="home-split">
-<?php if ($news !== []): ?>
+<?php
+// Maquette : sans actualité publiée, deux exemples provisoires (à remplacer en publiant de vraies actualités).
+$sample = $news === [] ? [['Assemblée générale ordinaire 2026', "La MMMGCI informe ses membres que l'Assemblée générale se tiendra le 25 janvier 2027 à Abidjan.", '05 déc. 2026', 'Communiqué', '/assets/img/home/reunion-salle-640.jpg'],
+    ['Nouveau partenariat santé', "Un accord de partenariat a été signé avec le CHU de Treichville pour une meilleure prise en charge de nos adhérents.", '28 nov. 2026', 'Partenariat', '/assets/img/home/navire-640.jpg']] : [];
+?>
+<?php if ($news !== [] || $sample !== []): ?>
 <section class="home-news" aria-labelledby="titre-actus">
 <h2 id="titre-actus">Actualités &amp; communiqués <a href="/actualites">Voir tout</a></h2>
 <ul>
@@ -119,6 +131,9 @@ $n = 0;
 <?php if (plain($a['excerpt'] ?? '') !== ''): ?><p><?= e(plain($a['excerpt'])) ?></p>
 <?php endif; ?>
 </li>
+<?php endforeach; ?>
+<?php foreach ($sample as [$st, $sx, $sd, $sc, $si]): ?>
+<li class="home-sample"><img src="<?= e($si) ?>" alt="" width="640" height="426" loading="lazy"><div><h3><?= e($st) ?></h3><p><?= e($sx) ?></p><p class="pub-meta"><?= e($sd) ?> · <span class="home-tag"><?= e($sc) ?></span></p></div></li>
 <?php endforeach; ?>
 </ul>
 </section>

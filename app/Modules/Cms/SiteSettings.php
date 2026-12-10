@@ -28,6 +28,13 @@ final class SiteSettings
         'address' => ['Adresse postale', 'text', '300 caractères au maximum, en texte simple.'],
         'social_facebook' => ['Page Facebook', 'url', 'Adresse https://… de facebook.com ou fb.com.'],
         'social_whatsapp' => ['WhatsApp', 'text', 'Lien https://wa.me/… ou numéro avec indicatif (+225…).'],
+        'social_linkedin' => ['Page LinkedIn', 'url', 'Adresse https://… de linkedin.com.'],
+        'social_youtube' => ['Chaîne YouTube', 'url', 'Adresse https://… de youtube.com ou youtu.be.'],
+        'social_instagram' => ['Compte Instagram', 'url', 'Adresse https://… de instagram.com.'],
+        'stat_adherents' => ['Chiffre de l\'accueil : adhérents', 'text', 'Texte affiché tel quel (30 caractères au maximum), ex. 1 250. Sans validation, un chiffre provisoire s\'affiche.'],
+        'stat_beneficiaires' => ['Chiffre de l\'accueil : bénéficiaires', 'text', 'Texte affiché tel quel (30 caractères au maximum). Sans validation, un chiffre provisoire s\'affiche.'],
+        'stat_partenaires' => ['Chiffre de l\'accueil : entreprises partenaires', 'text', 'Texte affiché tel quel (30 caractères au maximum). Sans validation, un chiffre provisoire s\'affiche.'],
+        'stat_anciennete' => ['Chiffre de l\'accueil : ancienneté', 'text', 'Texte affiché tel quel (30 caractères au maximum), ex. 12 ans. Sans validation, un chiffre provisoire s\'affiche.'],
         'consent_text' => ['Texte de consentement des formulaires', 'textarea', 'Texte fourni par la Mutuelle (4000 caractères au maximum) : il n\'est pas rédigé ici.'],
         'adhesion_open' => ['Adhésion en ligne ouverte', 'bool', 'Décision des instances : oui ou non.'],
         'testimonials_enabled' => ['Témoignages activés', 'bool', 'Décision des instances : oui ou non.'],
@@ -139,6 +146,18 @@ final class SiteSettings
                 $p = parse_url($v);
                 return mb_strlen($v) <= 255 && filter_var($v, FILTER_VALIDATE_URL) !== false && ($p['scheme'] ?? '') === 'https' && preg_match('/^(?:www\.|m\.)?(?:facebook|fb)\.com$/i', (string) ($p['host'] ?? '')) === 1 && !preg_match('/[<>"\'\s]/', $v)
                     ? $v : $fail('Adresse invalide : https://… sur facebook.com ou fb.com.');
+            case 'social_linkedin':
+            case 'social_youtube':
+            case 'social_instagram':
+                $host = ['social_linkedin' => '/^(?:www\.)?linkedin\.com$/i', 'social_youtube' => '/^(?:www\.|m\.)?(?:youtube\.com|youtu\.be)$/i', 'social_instagram' => '/^(?:www\.)?instagram\.com$/i'][$key];
+                $p = parse_url($v);
+                return mb_strlen($v) <= 255 && filter_var($v, FILTER_VALIDATE_URL) !== false && ($p['scheme'] ?? '') === 'https' && preg_match($host, (string) ($p['host'] ?? '')) === 1 && !preg_match('/[<>"\'\s]/', $v)
+                    ? $v : $fail('Adresse invalide : https://… sur le site du réseau concerné.');
+            case 'stat_adherents':
+            case 'stat_beneficiaires':
+            case 'stat_partenaires':
+            case 'stat_anciennete':
+                return mb_strlen($v) <= 30 && !preg_match('/[<>]/', $v) ? $v : $fail('Texte invalide : 30 caractères au maximum, sans < ni >.');
             case 'social_whatsapp':
                 return preg_match('#^https://wa\.me/\d{6,15}(\?[^\s<>"\']{0,100})?$#', $v) === 1 || preg_match('/^\+?\d{6,15}$/', $v) === 1
                     ? $v : $fail('WhatsApp : lien https://wa.me/… ou numéro avec indicatif (chiffres et « + »).');

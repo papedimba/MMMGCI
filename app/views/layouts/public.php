@@ -6,7 +6,7 @@
 $site = isset($site) && is_array($site) ? $site : [];
 $header = $site['header'] ?? [];
 $footer = $site['footer'] ?? [];
-$contacts = $site['contacts'] ?? [];
+$contacts = $site['vitrine'] ?? ($site['contacts'] ?? []); // maquette : valeurs provisoires tant que les réglages ne sont pas validés (Site\Vitrine)
 // Adresses déjà validées par MenuService ; revérifiées ici (défense en profondeur) : une adresse douteuse n'est pas affichée.
 $link = static function (array $item, string $class = ''): string {
     if (!\App\Modules\Cms\Blocks::isSafeUrl(plain($item['href'] ?? ''))) {
@@ -61,7 +61,7 @@ $link = static function (array $item, string $class = ''): string {
 <img class="psh-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire, Maritime Oceans and Hospitality Services" width="118" height="104">
 <span class="psh-name"><strong>Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</strong><em>Un nouveau jour se lève</em></span>
 </a>
-<img class="psh-ship" src="/assets/img/art/navire.svg" alt="" width="260" height="100">
+<img class="psh-ship" src="/assets/img/home/navire-640.jpg" alt="" width="640" height="453">
 <?php if ($contacts !== []): ?>
 <address class="pub-reach psh-contacts">
 <?php if (isset($contacts['contact_phone'])): ?><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= ui_icon('phone') ?><span><?= e($contacts['contact_phone']) ?></span></a>
@@ -97,6 +97,7 @@ $link = static function (array $item, string $class = ''): string {
 <?php elseif (!empty($site['adhesion'])): ?>
 <a class="btn btn-primary pub-cta-top" href="<?= e((string) $site['adhesion']) ?>"><span>Adhésion</span></a>
 <?php endif; ?>
+<a class="psh-search" href="/recherche" aria-label="Rechercher sur le site"><?= ui_icon('search') ?></a>
 <a class="psh-member" href="/espace/connexion"><?= ui_icon('users') ?><span>Espace Membre</span></a>
 </div></div>
 </header>
@@ -130,10 +131,9 @@ $link = static function (array $item, string $class = ''): string {
 <?php endif; ?>
 <?php if (isset($contacts['contact_email'])): ?><p><a href="<?= e('mailto:' . $contacts['contact_email']) ?>"><?= e($contacts['contact_email']) ?></a></p>
 <?php endif; ?>
-<?php if (isset($contacts['social_facebook']) && preg_match('~^https://~i', $contacts['social_facebook'])): ?><p><a href="<?= e($contacts['social_facebook']) ?>" rel="noopener noreferrer">Facebook</a></p>
-<?php endif; ?>
-<?php if (isset($contacts['social_whatsapp'])): ?><p><?php if (preg_match('~^https://wa\.me/~i', $contacts['social_whatsapp'])): ?><a href="<?= e($contacts['social_whatsapp']) ?>" rel="noopener noreferrer">WhatsApp</a><?php else: ?>WhatsApp : <?= e($contacts['social_whatsapp']) ?><?php endif; ?></p>
-<?php endif; ?>
+<?php $nets = array_filter(\App\Modules\Site\Vitrine::SOCIALS, static fn (string $k): bool => isset($contacts[$k]), ARRAY_FILTER_USE_KEY); ?>
+<?php foreach ($nets as $k => $label): ?><p><?php if (preg_match('~^https://~i', $contacts[$k])): ?><a href="<?= e($contacts[$k]) ?>" rel="noopener noreferrer"><?= e($label) ?></a><?php else: ?><?= e($label) ?> : <?= e($contacts[$k]) ?><?php endif; ?></p>
+<?php endforeach; ?>
 </address>
 <?php endif; ?>
 </div>

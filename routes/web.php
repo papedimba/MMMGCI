@@ -95,6 +95,7 @@ return static function (Router $router, View $view, Csrf $csrf, callable $db, ar
     $router->get('/actualites/{slug}', static fn (Request $r): Response => $site()->article($r));
     $router->get('/evenements', static fn (Request $r): Response => $site()->events($r));
     $router->get('/evenements/{slug}', static fn (Request $r): Response => $site()->event($r));
+    $router->get('/recherche', static fn (Request $r): Response => $site()->search($r));
     $router->get('/documents', static fn (Request $r): Response => $site()->documents($r));
     $router->get('/galeries', static fn (Request $r): Response => $site()->galleries($r));
     $router->get('/galeries/{slug}', static fn (Request $r): Response => $site()->gallery($r));

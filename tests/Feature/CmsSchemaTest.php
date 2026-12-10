@@ -40,7 +40,7 @@ final class CmsSchemaTest extends DatabaseTestCase
     public function test_site_settings_are_unconfigured_by_default(): void
     {
         $rows = $this->db->fetchAll("SELECT `key`, `value`, status FROM settings WHERE `group` = 'site' ORDER BY `key`");
-        $this->assertSame(['address', 'adhesion_open', 'consent_text', 'contact_email', 'contact_phone', 'forms_retention_months', 'social_facebook', 'social_whatsapp', 'testimonials_enabled'], array_column($rows, 'key'));
+        $this->assertSame(['address', 'adhesion_open', 'consent_text', 'contact_email', 'contact_phone', 'forms_retention_months', 'social_facebook', 'social_instagram', 'social_linkedin', 'social_whatsapp', 'social_youtube', 'stat_adherents', 'stat_anciennete', 'stat_beneficiaires', 'stat_partenaires', 'testimonials_enabled'], array_column($rows, 'key'));
         foreach ($rows as $r) {
             $this->assertNull($r['value']);
             $this->assertSame('non_configure', $r['status']);

@@ -36,14 +36,15 @@ final class HomeCarouselTest extends AdminTestCase
         return $this->db->insert('cms_media', ['file_id' => $file, 'title' => 'Port', 'alt' => $alt]);
     }
 
-    public function test_default_carousel_holds_the_livret_first_then_the_mutuelle_images_with_alt_and_files(): void
+    public function test_default_carousel_holds_the_equipe_photo_then_the_livret_then_the_mutuelle_images_with_alt_and_files(): void
     {
         $html = $this->home();
         $this->assertStringContainsString('data-carousel', $html);
-        $this->assertSame(7, substr_count($html, 'aria-roledescription="diapositive"'));
-        $this->assertLessThan((int) strpos($html, 'affiche-embarquement'), (int) strpos($html, 'livret.svg'), 'le livret maritime est la première diapositive');
+        $this->assertSame(8, substr_count($html, 'aria-roledescription="diapositive"'));
+        $this->assertLessThan((int) strpos($html, 'livret.svg'), (int) strpos($html, 'equipe-1100'), 'la photo d\'équipe ouvre le carrousel');
+        $this->assertLessThan((int) strpos($html, 'affiche-embarquement'), (int) strpos($html, 'livret.svg'), 'le livret maritime précède les affiches');
         $rows = $this->db->fetchAll("SELECT title, alt, asset_path FROM cms_home_slides WHERE status = 'publie' ORDER BY sort_order, id");
-        $this->assertCount(7, $rows);
+        $this->assertCount(8, $rows);
         foreach ($rows as $r) {
             $this->assertNotSame('', trim((string) $r['alt']), $r['title']);
             $this->assertFileExists(dirname(__DIR__, 2) . '/public' . $r['asset_path']);
@@ -56,23 +57,23 @@ final class HomeCarouselTest extends AdminTestCase
     {
         $m = $this->media();
         $this->actingAs($this->editor);
-        $res = $this->request('POST', '/admin/site/carrousel/nouveau', ['title' => 'Assemblée générale', 'body' => 'Rendez-vous annuel des adhérents.', 'alt' => '', 'media_id' => (string) $m,
+        $res = $this->request('POST', '/admin/site/carrousel/nouveau', ['title' => 'Journée portes ouvertes', 'body' => 'Rendez-vous annuel des adhérents.', 'alt' => '', 'media_id' => (string) $m,
             'fit' => 'cover', 'sort_order' => '5', 'link_url' => '/adhesion', '_form_complete' => '1']);
         $this->assertSame(302, $res->status());
-        $row = $this->db->fetch("SELECT * FROM cms_home_slides WHERE title = 'Assemblée générale'");
+        $row = $this->db->fetch("SELECT * FROM cms_home_slides WHERE title = 'Journée portes ouvertes'");
         $this->assertSame('brouillon', $row['status']);
         $this->assertSame('Navires à quai', $row['alt'], 'description reprise de la médiathèque');
         $this->request('POST', '/admin/site/carrousel/' . $row['id'] . '/etat', ['to' => 'publie', 'version' => (string) $row['content_version']]);
         $this->assertSame('brouillon', $this->db->fetchValue('SELECT status FROM cms_home_slides WHERE id = ?', [$row['id']]), 'un rédacteur ne publie pas');
-        $this->assertStringNotContainsString('Assemblée générale', $this->home());
+        $this->assertStringNotContainsString('Journée portes ouvertes', $this->home());
         $this->actingAs($this->publisher);
         $this->request('POST', '/admin/site/carrousel/' . $row['id'] . '/etat', ['to' => 'publie', 'version' => (string) $row['content_version']]);
         $this->assertSame('publie', $this->db->fetchValue('SELECT status FROM cms_home_slides WHERE id = ?', [$row['id']]));
         $html = $this->request('GET', '/')->body();
-        $this->assertStringContainsString('Assemblée générale', $html);
+        $this->assertStringContainsString('Journée portes ouvertes', $html);
         $this->assertStringContainsString('Rendez-vous annuel des adhérents.', $html);
-        $this->assertStringContainsString('<a href="/adhesion">Assemblée générale</a>', $html);
-        $this->assertLessThan((int) strpos($html, 'livret.svg'), (int) strpos($html, 'Assemblée générale'), 'ordre : 5 avant 10');
+        $this->assertStringContainsString('<a href="/adhesion">Journée portes ouvertes</a>', $html);
+        $this->assertLessThan((int) strpos($html, 'livret.svg'), (int) strpos($html, 'Journée portes ouvertes'), 'ordre : 5 avant 10');
     }
 
     public function test_validation_alt_image_link_and_order(): void
@@ -118,7 +119,7 @@ final class HomeCarouselTest extends AdminTestCase
     public function test_at_most_twelve_published_and_archived_slides_disappear(): void
     {
         $this->actingAs($this->publisher);
-        $this->assertSame(7, (int) $this->db->fetchValue("SELECT COUNT(*) FROM cms_home_slides WHERE status = 'publie'"));
+        $this->assertSame(8, (int) $this->db->fetchValue("SELECT COUNT(*) FROM cms_home_slides WHERE status = 'publie'"));
         $ids = [];
         for ($i = 0; $i < 6; $i++) {
             $this->request('POST', '/admin/site/carrousel/nouveau', ['title' => "Extra $i", 'alt' => 'x', 'media_id' => (string) $this->media(), 'fit' => 'cover', 'sort_order' => '99', '_form_complete' => '1']);
@@ -129,7 +130,7 @@ final class HomeCarouselTest extends AdminTestCase
             $this->request('POST', "/admin/site/carrousel/$id/etat", ['to' => 'publie', 'version' => '0']);
             $ok += (int) ($this->db->fetchValue('SELECT status FROM cms_home_slides WHERE id = ?', [$id]) === 'publie');
         }
-        $this->assertSame(5, $ok, '12 diapositives publiées au plus');
+        $this->assertSame(4, $ok, '12 diapositives publiées au plus');
         $first = (int) $this->db->fetchValue("SELECT id FROM cms_home_slides WHERE asset_path LIKE '%livret%'");
         $this->request('POST', "/admin/site/carrousel/$first/etat", ['to' => 'archive']);
         $this->assertStringNotContainsString('livret.svg', $this->request('GET', '/')->body());

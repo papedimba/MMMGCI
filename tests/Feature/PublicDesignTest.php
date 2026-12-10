@@ -53,9 +53,20 @@ final class PublicDesignTest extends AdminTestCase
                 ['name' => 'Maladie', 'nature' => 'Assistance exceptionnelle après examen du dossier.', 'description' => '']]]]] + $extra);
     }
 
-    private function get(string $path): Response
+    /** @param array<string,string> $query */
+    private function get(string $path, array $query = []): Response
     {
-        return $this->app()->handle(new Request('GET', $path, [], [], [], ['REMOTE_ADDR' => '127.0.0.1']));
+        return $this->app()->handle(new Request('GET', $path, $query, [], [], ['REMOTE_ADDR' => '127.0.0.1']));
+    }
+
+    public function test_search_finds_only_published_pages_ignoring_accents_and_escapes_the_query(): void
+    {
+        $this->publish(['title' => 'Demander mon adhésion', 'slug' => 'adhesion', 'blocks' => [['type' => 'titre', 'text' => 'Conditions', 'level' => '2']]]);
+        $html = $this->get('/recherche', ['q' => 'ADHESION'])->body();
+        $this->assertStringContainsString('href="/adhesion"', $html);
+        $this->assertStringContainsString('Aucun résultat', $this->get('/recherche', ['q' => 'introuvablexyz'])->body());
+        $this->assertStringNotContainsString('<script>', $this->get('/recherche', ['q' => '<script>alert(1)</script>'])->body());
+        $this->assertStringContainsString('name="q"', $this->get('/recherche')->body());
     }
 
     public function test_home_has_one_h1_and_primary_adhesion_action_first(): void
