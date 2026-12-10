@@ -34,19 +34,15 @@ $news ??= [];
 <article class="pub-home">
 <section class="home-hero" aria-labelledby="titre-accueil">
 <div class="home-copy">
-<p class="home-eyebrow">Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</p>
-<h1 id="titre-accueil"><span><?= e($title) ?></span></h1>
-<?php if ($excerpt !== ''): ?><p class="home-lead"><?= e($excerpt) ?></p>
-<?php endif; ?>
+<h1 id="titre-accueil"><span class="hw-1">Bienvenue à la</span> <span class="hw-2">Mutuelle des Marins Marchands</span> <span class="hw-3">et Gens de Mer de Côte d'Ivoire</span></h1>
+<p class="home-lead">Une mutuelle au service des marins, des gens de mer et de leurs familles, pour une meilleure protection sociale et un accompagnement durable.</p>
 <?php if (!empty($adhesion) || !empty($aides)): ?>
 <p class="home-actions">
-<?php if (!empty($adhesion)): ?><a class="btn btn-gold" href="<?= e($adhesion) ?>"><span><?= e(empty($adhesionOpen) ? 'Comment adhérer' : 'Devenir adhérent') ?></span></a>
+<?php if (!empty($adhesion)): ?><a class="btn btn-gold" href="<?= e($adhesion) ?>"><span><?= e(empty($adhesionOpen) ? 'Comment adhérer' : 'Devenir adhérent') ?></span><?= ui_icon('chevron-right') ?></a>
 <?php endif; ?>
-<?php if (!empty($aides)): ?><a class="btn btn-outline-light" href="#aides"><span>Voir les aides</span></a>
+<?php if (!empty($aides)): ?><a class="btn btn-outline-light" href="#aides"><span>Découvrir nos prestations</span></a>
 <?php endif; ?>
 </p>
-<?php endif; ?>
-<?php if (mb_strtolower($title) !== mb_strtolower($motto)): ?><p class="home-motto"><?= e($motto) ?></p>
 <?php endif; ?>
 </div>
 <?php
@@ -85,11 +81,22 @@ $n = 0;
 </div>
 </section>
 <ul class="home-values" aria-label="Nos valeurs">
-<li><?= ui_icon('handshake') ?><span>Solidarité</span></li>
-<li><?= ui_icon('users') ?><span>Entraide</span></li>
-<li><?= ui_icon('heart') ?><span>Accompagnement social</span></li>
-<li><?= ui_icon('anchor') ?><span>Emploi et formation</span></li>
+<li><?= ui_icon('shield') ?><span>Protection<br>sociale</span></li>
+<li><?= ui_icon('users') ?><span>Solidarité<br>et entraide</span></li>
+<li><?= ui_icon('heart') ?><span>Accompagnement<br>des familles</span></li>
+<li><?= ui_icon('anchor') ?><span>Emploi<br>et formation</span></li>
 </ul>
+<?php $more = null; foreach (($site['header'] ?? []) as $it) { if (\App\Modules\Cms\Blocks::isSafeUrl(plain($it['href'] ?? '')) && plain($it['href'] ?? '') !== '' && !in_array(plain($it['href']), ['/adhesion', '/emploi', '/formation', '/actions-sociales'], true)) { $more = plain($it['href']); break; } } ?>
+<section class="home-about" aria-labelledby="titre-propos">
+<img src="/assets/img/art/navire.svg" alt="" width="520" height="200" loading="lazy">
+<div>
+<h2 id="titre-propos">À propos de la Mutuelle</h2>
+<?php if ($excerpt !== ''): ?><p><?= e($excerpt) ?></p>
+<?php endif; ?>
+<?php if ($more !== null): ?><p><a class="btn btn-secondary" href="<?= e($more) ?>"><span>En savoir plus</span><?= ui_icon('chevron-right') ?></a></p>
+<?php endif; ?>
+</div>
+</section>
 <?php if ($quick !== []): ?>
 <section class="home-prestations" aria-labelledby="titre-prestations">
 <h2 id="titre-prestations"><span>Nos principales prestations</span></h2>

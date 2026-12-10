@@ -351,8 +351,9 @@ final class PublicPagesTest extends AdminTestCase
         $this->assertStringContainsString('href="/adhesion-en-ligne"', $html);
         $this->assertStringContainsString('Commencer ma demande', $html);
         $this->assertStringNotContainsString('ouvrira prochainement', $html);
-        $this->assertSame(1, substr_count($html, 'href="/contact"'));
-        $this->assertSame(1, substr_count($html, 'href="/partenariat"'));
+        $main = substr($html, (int) strpos($html, '<main'), (int) strpos($html, '</main>') - (int) strpos($html, '<main'));
+        $this->assertSame(1, substr_count($main, 'href="/contact"'));
+        $this->assertSame(1, substr_count($main, 'href="/partenariat"'));
         $this->assertStringNotContainsString('<form', $html);
         $this->assertStringNotContainsString('csrf', $html);
     }

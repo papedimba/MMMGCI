@@ -61,6 +61,7 @@ $link = static function (array $item, string $class = ''): string {
 <img class="psh-logo" src="/assets/img/logo-complet.jpg" srcset="/assets/img/logo-complet.jpg 1x, /assets/img/logo-complet@2x.jpg 2x" alt="Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire, Maritime Oceans and Hospitality Services" width="118" height="104">
 <span class="psh-name"><strong>Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire</strong><em>Un nouveau jour se lève</em></span>
 </a>
+<img class="psh-ship" src="/assets/img/art/navire.svg" alt="" width="260" height="100">
 <?php if ($contacts !== []): ?>
 <address class="pub-reach psh-contacts">
 <?php if (isset($contacts['contact_phone'])): ?><a href="<?= e('tel:' . preg_replace('~[^+0-9]~', '', $contacts['contact_phone'])) ?>"><?= ui_icon('phone') ?><span><?= e($contacts['contact_phone']) ?></span></a>
@@ -138,6 +139,14 @@ $link = static function (array $item, string $class = ''): string {
 </div>
 <?php if (!empty($imageCredits)): ?><p class="pub-credits"><?= e($imageCredits) ?></p>
 <?php endif; ?>
+<nav class="pub-bottomnav" aria-label="Navigation rapide">
+<a href="/"><?= ui_icon('home') ?><span>Accueil</span></a>
+<?php if (!empty($site['adhesion'])): ?><a href="<?= e((string) $site['adhesion']) ?>"><?= ui_icon('user-plus') ?><span>Adhésion</span></a>
+<?php endif; ?>
+<a href="/actualites"><?= ui_icon('calendar') ?><span>Actualités</span></a>
+<a href="/documents"><?= ui_icon('file') ?><span>Documents</span></a>
+<a href="/contact"><?= ui_icon('mail') ?><span>Contact</span></a>
+</nav>
 <p class="psf-legal">© <?= e(date('Y')) ?> Mutuelle des Marins Marchands et Gens de Mer de Côte d'Ivoire — Tous droits réservés.</p>
 </footer>
 </body>
